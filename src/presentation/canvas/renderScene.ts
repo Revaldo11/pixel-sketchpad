@@ -1,4 +1,5 @@
 import { mirrorCells, brushCells, type Cell, type MirrorMode } from '../../domain/drawing';
+import type { Rect } from '../../domain/selection';
 import type { Frame } from '../../domain/sprite';
 import type { Palette } from '../../domain/palette';
 import type { Tool } from '../../application/state';
@@ -18,6 +19,7 @@ export interface Scene {
   color: number;
   hover: Cell | null;
   theme: CanvasTheme;
+  selection: Rect | null;
 }
 
 /** Paints the whole drawing surface. No state of its own. */
@@ -92,6 +94,20 @@ export function renderScene(ctx: CanvasRenderingContext2D, vp: Viewport, sc: Sce
   ctx.strokeStyle = 'rgba(0,0,0,.5)';
   ctx.lineWidth = dpr;
   ctx.strokeRect(X(0) - 0.5, Y(0) - 0.5, X(size) - X(0) + 1, Y(size) - Y(0) + 1);
+
+  // selection marquee: dashed white over black, readable on any color
+  if (sc.selection) {
+    const r = sc.selection;
+    const L = X(r.x) + 0.5, T = Y(r.y) + 0.5, w = X(r.x + r.w) - X(r.x) - 1, hh = Y(r.y + r.h) - Y(r.y) - 1;
+    ctx.save();
+    ctx.lineWidth = Math.max(2, dpr * 2);
+    ctx.strokeStyle = '#000';
+    ctx.strokeRect(L, T, w, hh);
+    ctx.strokeStyle = '#fff';
+    ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.strokeRect(L, T, w, hh);
+    ctx.restore();
+  }
 
   // hover preview: whole brush footprint at every mirrored position
   if (sc.hover) {

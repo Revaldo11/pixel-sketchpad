@@ -66,7 +66,7 @@ export function PalettePanel() {
         )}
       </div>
       <p className="keys">
-        <kbd>B</kbd> pencil <kbd>E</kbd> eraser <kbd>G</kbd> fill <kbd>I</kbd> pick <kbd>L</kbd> line <kbd>R</kbd> rect <kbd>O</kbd> ellipse <kbd>X</kbd> mirror <kbd>[</kbd> <kbd>]</kbd> brush size<br />
+        <kbd>B</kbd> pencil <kbd>E</kbd> eraser <kbd>G</kbd> fill <kbd>I</kbd> pick <kbd>L</kbd> line <kbd>R</kbd> rect <kbd>O</kbd> ellipse <kbd>S</kbd> select <kbd>X</kbd> mirror <kbd>[</kbd> <kbd>]</kbd> brush size<br />
         <kbd>,</kbd> <kbd>.</kbd> prev/next frame <kbd>D</kbd> duplicate <kbd>Enter</kbd> play <kbd>K</kbd> onion<br />
         <kbd>Scroll</kbd> or <kbd>+</kbd> <kbd>−</kbd> zoom <kbd>0</kbd> fit · <kbd>Space</kbd>-drag or middle-drag to pan · two fingers on touch<br />
         <kbd>H</kbd> grid lines <kbd>M</kbd> sfx <kbd>N</kbd> music <kbd>C</kbd> edit color <kbd>Ctrl Z</kbd> undo <kbd>Ctrl ⇧ Z</kbd> redo<br />

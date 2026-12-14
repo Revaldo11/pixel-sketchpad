@@ -1,9 +1,10 @@
 import type { MirrorMode } from '../domain/drawing';
+import type { Rect } from '../domain/selection';
 import { presetPalette, DEFAULT_PRESET } from '../domain/palette';
 import { createSprite, blankFrame, type Sprite } from '../domain/sprite';
 import type { Document } from './document';
 
-export type Tool = 'pencil' | 'eraser' | 'fill' | 'picker' | 'line' | 'rect' | 'ellipse';
+export type Tool = 'pencil' | 'eraser' | 'fill' | 'picker' | 'line' | 'rect' | 'ellipse' | 'select';
 export const BRUSH_TOOLS: readonly Tool[] = ['pencil', 'eraser', 'line', 'rect', 'ellipse'];
 export const FPS_OPTIONS = [2, 4, 6, 8, 12, 16, 24] as const;
 export type BrushSize = 1 | 2 | 3;
@@ -37,6 +38,7 @@ export interface EditorState {
   readonly canRedo: boolean;
   /** Palette index being edited live, or null. */
   readonly editingColor: number | null;
+  readonly selection: Rect | null;
   /** True until the user changes the starter sprite. */
   readonly isSample: boolean;
   /** Short live readout while dragging a shape (e.g. "8 × 5"). */

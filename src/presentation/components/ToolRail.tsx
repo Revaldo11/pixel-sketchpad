@@ -10,6 +10,7 @@ const TOOLS: Array<{ tool: Tool; icon: IconName; label: string; title: string }>
   { tool: 'line', icon: 'line', label: 'Line', title: 'Line (L) — hold Shift for straight or 45°' },
   { tool: 'rect', icon: 'rect', label: 'Rectangle', title: 'Rectangle (R) — hold Shift for a square' },
   { tool: 'ellipse', icon: 'ellipse', label: 'Ellipse', title: 'Ellipse (O) — hold Shift for a circle' },
+  { tool: 'select', icon: 'select', label: 'Select', title: 'Select (S) — drag to mark, drag inside to move' },
 ];
 
 export function ToolRail() {

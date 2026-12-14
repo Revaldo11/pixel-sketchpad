@@ -1,6 +1,7 @@
 import { MIRROR_MODES, floodFill, mirrorCells, type Cell, type MirrorMode, type ShapeKind } from '../domain/drawing';
 import { PRESETS } from '../domain/palette';
-import { MAX_FRAMES, replaceFrame } from '../domain/sprite';
+import { MAX_FRAMES, replaceFrame, type Frame } from '../domain/sprite';
+import { clearRect, copyRect, fitRect, inRect, rectFrom, stamp, type Clip, type Rect } from '../domain/selection';
 import { currentFrame, sameDocument, type Document } from './document';
 import { History } from './history';
 import type { ArtworkExporter, MusicPort, SfxName, SoundPort, StoragePort } from './ports';
@@ -33,6 +34,10 @@ export class EditorStore {
   private stroke: StrokeSession | null = null;
   private colorEdit: { index: number; base: Document } | null = null;
   private noticeSeq = 0;
+  private clipboard: Clip | null = null;
+  /** Lifted pixels and what lies beneath them; only valid while `result` is still the frame on screen. */
+  private float: { clip: Clip; under: Frame; result: Frame } | null = null;
+  private drag: { from: Cell; rect: Rect | null; before: Document; float: EditorStore['float']; moved: boolean } | null = null;
 
   constructor(private readonly deps: EditorDeps) {
     const stored = deps.storage.loadProject();
@@ -42,7 +47,7 @@ export class EditorStore {
     deps.sound.setMuted(!prefs.sfx);
     this.state = {
       doc, settings: { ...settings, tool: 'pencil', color: Math.min(settings.color, doc.palette.colors.length - 1) },
-      prefs, playing: false, canUndo: false, canRedo: false, editingColor: null,
+      prefs, playing: false, canUndo: false, canRedo: false, editingColor: null, selection: null,
       isSample: !stored, hint: null, notice: null,
     };
   }
@@ -78,6 +83,7 @@ export class EditorStore {
   setTool(tool: Tool, quiet = false): void {
     this.closeColorEdit(true);
     if (!quiet && tool !== this.state.settings.tool) this.sfx('tool');
+    if (tool !== 'select') { this.endStroke(); this.set({ selection: null }); }
     this.updateSettings({ tool });
   }
   setColor(color: number, quiet = false): void {
@@ -136,6 +142,7 @@ export class EditorStore {
     this.restore(next);
   }
   private restore(doc: Document): void {
+    this.set({ selection: null });
     const color = Math.min(this.state.settings.color, doc.palette.colors.length - 1);
     this.set({ doc, settings: { ...this.state.settings, color } });
     this.persist();
@@ -147,6 +154,7 @@ export class EditorStore {
     const { settings, doc } = this.state;
     this.stopPlayback();
     this.closeColorEdit(true);
+    if (settings.tool === 'select') { this.beginDrag(cell); return; }
     const shape = SHAPE_TOOLS.includes(settings.tool) ? (settings.tool as ShapeKind) : undefined;
     const erasing = opts.erase || settings.tool === 'eraser';
     this.stroke = new StrokeSession(doc, {
@@ -158,6 +166,7 @@ export class EditorStore {
     this.set({ doc: this.stroke.document, hint: this.stroke.hint, isSample: false });
   }
   updateStroke(cell: Cell, shift: boolean): void {
+    if (this.drag) { this.updateDrag(cell); return; }
     const s = this.stroke;
     if (!s) return;
     const { changed, entered } = s.extend(cell, shift);
@@ -167,6 +176,7 @@ export class EditorStore {
     this.set({ doc: s.document, hint: s.hint });
   }
   endStroke(): void {
+    if (this.drag) { this.endDrag(); return; }
     const s = this.stroke;
     if (!s) return;
     this.stroke = null;
@@ -175,12 +185,100 @@ export class EditorStore {
     this.commit(this.state.doc, s.before, { hint: null });
   }
   cancelStroke(): void {
+    const d = this.drag;
+    if (d) {
+      this.drag = null;
+      this.float = d.float;
+      this.set({ doc: d.before, selection: d.rect, hint: null });
+      return;
+    }
     const s = this.stroke;
     if (!s) return;
     this.stroke = null;
     this.set({ doc: s.before, hint: null });
   }
-  get isStroking(): boolean { return this.stroke !== null; }
+  get isStroking(): boolean { return this.stroke !== null || this.drag !== null; }
+
+  // ---- selection ----
+  private beginDrag(cell: Cell): void {
+    const { selection, doc } = this.state;
+    const rect = selection && inRect(selection, cell) ? selection : null;
+    this.drag = { from: cell, rect: selection, before: doc, float: this.float, moved: false };
+    if (!rect) this.set({ selection: null });
+    this.sfx('click');
+  }
+  private updateDrag(cell: Cell): void {
+    const d = this.drag!;
+    const size = this.state.doc.sprite.size;
+    const dx = cell[0] - d.from[0], dy = cell[1] - d.from[1];
+    if (!d.moved && !dx && !dy) return;
+    d.moved = true;
+    if (d.rect && inRect(d.rect, d.from)) {
+      this.place(d.before, d.float, d.rect, { ...d.rect, x: d.rect.x + dx, y: d.rect.y + dy });
+    } else {
+      const clamp = (v: number) => Math.max(0, Math.min(size - 1, v));
+      const r = rectFrom(d.from, [clamp(cell[0]), clamp(cell[1])]);
+      this.set({ selection: r, hint: `${r.w} × ${r.h}` });
+    }
+  }
+  private endDrag(): void {
+    const d = this.drag!;
+    this.drag = null;
+    this.commit(this.state.doc, d.before, { hint: null, isSample: this.state.isSample && sameDocument(d.before, this.state.doc) });
+  }
+  /** Shows the pixels of `from` at `to`, lifting them out of `doc` first if they aren't floating yet. */
+  private place(doc: Document, float: EditorStore['float'], from: Rect, to: Rect): void {
+    const size = doc.sprite.size;
+    const frame = currentFrame(doc);
+    const lifted = float?.result === frame
+      ? float : { clip: copyRect(frame, size, from), under: clearRect(frame, size, from) };
+    const at = fitRect(to, size);
+    const result = stamp(lifted.under, size, lifted.clip, at);
+    this.float = { clip: lifted.clip, under: lifted.under, result };
+    this.set({ doc: { ...doc, sprite: replaceFrame(doc.sprite, doc.frameIndex, result) }, selection: at });
+  }
+  moveSelection(dx: number, dy: number): void {
+    this.endStroke();
+    this.stopPlayback();
+    const { selection: r, doc } = this.state;
+    if (!r) return;
+    this.place(doc, this.float, r, { ...r, x: r.x + dx, y: r.y + dy });
+    this.commit(this.state.doc, doc);
+  }
+  copySelection(): void {
+    this.endStroke();
+    const { selection, doc } = this.state;
+    if (!selection) return;
+    this.clipboard = copyRect(currentFrame(doc), doc.sprite.size, selection);
+    this.sfx('pick');
+  }
+  cutSelection(): void { this.copySelection(); this.deleteSelection(); }
+  deleteSelection(): void {
+    this.endStroke();
+    this.stopPlayback();
+    const { selection, doc } = this.state;
+    if (!selection) return;
+    const frame = clearRect(currentFrame(doc), doc.sprite.size, selection);
+    this.sfx('erase');
+    this.commit({ ...doc, sprite: replaceFrame(doc.sprite, doc.frameIndex, frame) });
+  }
+  paste(): void {
+    this.endStroke();
+    this.stopPlayback();
+    this.closeColorEdit(true);
+    const clip = this.clipboard;
+    if (!clip) { this.sfx('nope'); return; }
+    const doc = this.state.doc;
+    // palette may have shrunk since the copy
+    const max = doc.palette.colors.length - 1;
+    const safe = { ...clip, data: clip.data.map((v) => Math.min(v, max)) };
+    this.setTool('select', true);
+    this.place(doc, { clip: safe, under: currentFrame(doc), result: currentFrame(doc) }, clip, clip);
+    this.sfx('shape');
+    this.commit(this.state.doc, doc);
+  }
+  clearSelection(): void { this.cancelStroke(); this.float = null; this.set({ selection: null }); }
+  get hasClipboard(): boolean { return this.clipboard !== null; }
 
   /** Flood-fills (mirrored). Returns the cells that were seeded, or null if nothing changed. */
   fillAt(cell: Cell): Cell[] | null {
@@ -219,6 +317,7 @@ export class EditorStore {
     this.stopPlayback();
     const next = resizeCanvas(this.state.doc, size);
     if (!next) return;
+    this.clearSelection();
     this.sfx('size');
     this.commit(next);
   }

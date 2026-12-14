@@ -1,5 +1,6 @@
 // Pixel icons (16×16 grid, crisp edges). Generated from the original markup.
 export const ICONS: Record<string, string> = {
+  select: 'M1 1h4v2H3v2H1zM7 1h2v2H7zM11 1h4v4h-2V3h-2zM1 7h2v2H1zM13 7h2v2h-2zM1 11h2v2h2v2H1zM13 11h2v4h-4v-2h2zM7 13h2v2H7z',
   undo: "M2 6h2v2H2zM4 4h2v2H4zM4 8h2v2H4zM6 2h2v2H6zM6 10h2v2H6zM4 6h9v2H4zM12 7h2v6h-2zM8 12h5v2H8z",
   redo: "M12 6h2v2h-2zM10 4h2v2h-2zM10 8h2v2h-2zM8 2h2v2H8zM8 10h2v2H8zM3 6h9v2H3zM2 7h2v6H2zM3 12h5v2H3z",
   grid: "M1 1h14v1H1zM1 5h14v1H1zM1 10h14v1H1zM1 14h14v1H1zM1 1h1v14H1zM5 1h1v14H5zM10 1h1v14h-1zM14 1h1v14h-1z",

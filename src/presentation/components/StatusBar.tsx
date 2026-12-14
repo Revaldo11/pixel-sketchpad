@@ -2,7 +2,7 @@ import { BRUSH_TOOLS, type Tool } from '../../application/state';
 import { useApp, useEditor, useViewportValue } from '../hooks/context';
 
 const NAMES: Record<Tool, string> = {
-  pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill bucket', picker: 'Eyedropper', line: 'Line', rect: 'Rectangle', ellipse: 'Ellipse',
+  pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill bucket', picker: 'Eyedropper', line: 'Line', rect: 'Rectangle', ellipse: 'Ellipse', select: 'Select',
 };
 
 export function StatusBar() {

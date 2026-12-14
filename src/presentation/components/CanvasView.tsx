@@ -32,7 +32,7 @@ export function CanvasView({ playIndex }: { playIndex: number }) {
 
     const render = () => {
       v.raf = 0;
-      const { doc, settings, playing } = store.getState();
+      const { doc, settings, playing, selection } = store.getState();
       const frames = doc.sprite.frames;
       const shown = playing ? Math.min(playRef.current, frames.length - 1) : doc.frameIndex;
       const neighbours = settings.onion && !playing && frames.length > 1
@@ -47,7 +47,7 @@ export function CanvasView({ playIndex }: { playIndex: number }) {
       renderScene(ctx, vp, {
         palette: doc.palette, size: doc.sprite.size, frame: frames[shown], neighbours, showGridAlpha: v.gridAlpha,
         mirror: settings.mirror, tool: settings.tool, usesBrush: BRUSH_TOOLS.includes(settings.tool), brush: settings.brush,
-        color: settings.color, hover: playing || v.strokeId !== null ? null : v.hover, theme: readTheme(),
+        color: settings.color, hover: playing || v.strokeId !== null ? null : v.hover, theme: readTheme(), selection: playing ? null : selection,
       });
     };
     const draw = () => { if (!v.raf) v.raf = requestAnimationFrame(render); };
