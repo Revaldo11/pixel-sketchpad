@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Analytics } from '@vercel/analytics/react';
 import { createEditor } from './composition-root';
 import { App } from './presentation/App';
 import './presentation/styles/app.css';
@@ -7,5 +8,6 @@ import './presentation/styles/app.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App store={createEditor()} />
+    <Analytics />
   </StrictMode>,
 );
