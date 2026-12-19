@@ -5,3 +5,10 @@ dist
 .env
 .env.*
 !.env.example
+
+# agent skills, restore from skills-lock.json
+.agents/
+.claude/skills/supabase*
+.claude/settings.local.json
+.trae/
+.windsurf/
