@@ -31,8 +31,8 @@ export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () =>
           <ul className="slist">{GESTURES.map(([g, what]) => <li key={g}><span>{what}</span><b>{g}</b></li>)}</ul>
         ) : groups.length ? (
           <div className="sgrid">
-            {groups.map(([g, list]) => (
-              <section key={g}>
+            {groups.map(([g, list], i) => (
+              <section key={g} style={{ animationDelay: q ? '0ms' : `${80 + i * 40}ms` }}>
                 <h3>{g}</h3>
                 <ul className="slist">{list.map((s) => <li key={s.id}><span>{s.label}</span><Kbd keys={s.keys} /></li>)}</ul>
               </section>
