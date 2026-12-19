@@ -3,6 +3,7 @@ import { History } from '../src/application/history';
 import { currentFrame } from '../src/application/document';
 import { defaultScale, exportFilename } from '../src/application/use-cases/export';
 import { makeStore } from './fakes';
+import { blankFrame, createSprite } from '../src/domain/sprite';
 
 const lit = (f: Int8Array) => f.reduce((n, v) => n + (v >= 0 ? 1 : 0), 0);
 
@@ -221,5 +222,20 @@ describe('export helpers', () => {
   it('names files', () => {
     const { store } = makeStore();
     expect(exportFilename('png', store.getState().doc)).toBe('pixel-art-16x16.png');
+  });
+});
+
+describe('openProject', () => {
+  it('replaces the document, persists, clamps the color, and can be undone', () => {
+    const { store, storage } = makeStore();
+    const before = store.getState().doc;
+    const doc = { ...before, sprite: createSprite(16, [blankFrame(16)]) };
+    store.openProject({ doc, settings: { color: 99, fps: 12 } });
+    expect(store.getState().doc).toBe(doc);
+    expect(storage.project?.doc).toBe(doc);
+    expect(store.getState().settings.color).toBe(doc.palette.colors.length - 1);
+    expect(store.getState().settings.fps).toBe(12);
+    store.undo();
+    expect(store.getState().doc).toBe(before);
   });
 });

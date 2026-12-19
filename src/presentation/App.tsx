@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EditorStore } from '../application/EditorStore';
+import type { GalleryPort } from '../application/ports';
 import { createActions } from './actions';
 import { Viewport } from './canvas/Viewport';
 import { CanvasView } from './components/CanvasView';
 import { ExportDialog, PreviewDialog, type Preview } from './components/Dialogs';
 import { FrameStrip } from './components/FrameStrip';
+import { GalleryDialog, SignedInDialog } from './components/GalleryDialog';
 import { Header } from './components/Header';
 import { OptionsBar } from './components/OptionsBar';
 import { PalettePanel } from './components/PalettePanel';
@@ -15,19 +17,20 @@ import { AppProvider, useApp, useEditor } from './hooks/context';
 import { usePlayback } from './hooks/usePlayback';
 import { useShortcuts } from './hooks/useShortcuts';
 
-export function App({ store }: { store: EditorStore }) {
+export function App({ store, gallery }: { store: EditorStore; gallery: GalleryPort | null }) {
   const app = useMemo(() => {
     const viewport = new Viewport();
     return { store, viewport, actions: createActions(store, viewport) };
   }, [store]);
   return (
     <AppProvider value={app}>
-      <Shell />
+      <Shell gallery={gallery} />
     </AppProvider>
   );
 }
 
-function Shell() {
+function Shell({ gallery }: { gallery: GalleryPort | null }) {
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const play = useEditor((s) => ({ playing: s.playing, fps: s.settings.fps, n: s.doc.sprite.frames.length, cur: s.doc.frameIndex }));
@@ -38,7 +41,7 @@ function Shell() {
   return (
     <div className="wrap">
       <div className="console">
-        <Header onExport={() => setExportOpen(true)} />
+        <Header onExport={() => setExportOpen(true)} onGallery={gallery ? () => setGalleryOpen(true) : undefined} />
         <div className="main">
           <ToolRail />
           <div className="screen">
@@ -52,6 +55,8 @@ function Shell() {
       </div>
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
       <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
+      {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
+      {gallery && <SignedInDialog gallery={gallery} />}
       <Toast />
     </div>
   );

@@ -139,3 +139,9 @@ dialog p{margin:6px 0;font-size:15px}
 @keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 .nowp{color:#a9e07a;opacity:0;transition:opacity .3s}.nowp.on{opacity:.9}
 @media(prefers-reduced-motion:reduce){#music .eq rect{animation:none!important}.btn,.toast,.sw{transition:none}.pop,.wig svg,.spinL svg,.spinR svg,.shake{animation:none}.hit{animation:hit .35s steps(1)}}
+
+.gal{display:grid;gap:12px;width:min(80vw,420px);margin-top:12px}
+.gal input{min-height:44px;min-width:0;padding:0 12px;border:2px solid var(--btnEdge);border-radius:10px;background:var(--btn);color:var(--ink);font:inherit}
+.gal form{display:flex;gap:8px}.gal form input{flex:1}
+.gal ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
+.gal li{display:flex;align-items:center;gap:8px}.gal li span{flex:1;min-width:0;overflow-wrap:anywhere}.gal li small{display:block;color:var(--mute)}

@@ -3,7 +3,7 @@ import { useApp, useEditor } from '../hooks/context';
 import { EXTRA_PATHS } from './iconData';
 import { Icon } from './Icon';
 
-export function Header({ onExport }: { onExport: () => void }) {
+export function Header({ onExport, onGallery }: { onExport: () => void; onGallery?: () => void }) {
   const { store, actions } = useApp();
   const h = useEditor((s) => ({
     size: s.doc.sprite.size, canUndo: s.canUndo, canRedo: s.canRedo, grid: s.settings.showGrid, sfx: s.prefs.sfx, music: s.prefs.music,
@@ -32,6 +32,7 @@ export function Header({ onExport }: { onExport: () => void }) {
         <button className="btn" id="mute" aria-pressed={!h.sfx} title="Sound effects on/off (M)" aria-label="Sound effects" onClick={actions.toggleSfx}>
           <Icon name="sound" extra={[h.sfx ? EXTRA_PATHS.waves : EXTRA_PATHS.cross]} />
         </button>
+        {onGallery && <button className="btn" id="gallery" title="Your saved artworks" onClick={() => { store.cue('click'); onGallery(); }}>Gallery</button>}
         <button className="btn primary" id="export" title="Export PNG, sprite sheet or GIF" onClick={onExport}><Icon name="download" />Export</button>
       </div>
     </header>
