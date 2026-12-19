@@ -4,7 +4,7 @@ import { useApp, useEditor } from '../hooks/context';
 import { Icon } from './Icon';
 
 /** Opens/closes a native <dialog> from a boolean. */
-function useDialog(open: boolean) {
+export function useDialog(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;

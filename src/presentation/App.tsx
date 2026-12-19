@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EditorStore } from '../application/EditorStore';
 import { createActions } from './actions';
 import { Viewport } from './canvas/Viewport';
@@ -8,12 +8,15 @@ import { FrameStrip } from './components/FrameStrip';
 import { Header } from './components/Header';
 import { OptionsBar } from './components/OptionsBar';
 import { PalettePanel } from './components/PalettePanel';
+import { ShortcutSheet } from './components/ShortcutSheet';
 import { StatusBar } from './components/StatusBar';
 import { Toast } from './components/Toast';
 import { ToolRail } from './components/ToolRail';
+import { Tour } from './components/Tour';
 import { AppProvider, useApp, useEditor } from './hooks/context';
 import { usePlayback } from './hooks/usePlayback';
 import { useShortcuts } from './hooks/useShortcuts';
+import { SHEET_FLAG, TOUR_FLAG, markSeen, seen } from './shortcuts';
 
 export function App({ store }: { store: EditorStore }) {
   const app = useMemo(() => {
@@ -32,13 +35,22 @@ function Shell() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const play = useEditor((s) => ({ playing: s.playing, fps: s.settings.fps, n: s.doc.sprite.frames.length, cur: s.doc.frameIndex }));
   const playIndex = usePlayback(play.playing, play.fps, play.n, play.cur);
-  useShortcuts();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetSeen, setSheetSeen] = useState(() => seen(SHEET_FLAG));
+  const [tourOpen, setTourOpen] = useState(() => !seen(TOUR_FLAG));
+  const openSheet = useCallback(() => { setSheetOpen(true); markSeen(SHEET_FLAG); setSheetSeen(true); }, []);
+  // focus goes back to the header button, also when the opener (`?`, the sidebar card) is gone
+  // deferred: the native dialog restores focus to the old element after its close event
+  const closeSheet = useCallback(() => { setSheetOpen(false); setTimeout(() => document.getElementById('shortcuts')?.focus()); }, []);
+  const toggleSheet = useCallback(() => (sheetOpen ? closeSheet() : openSheet()), [sheetOpen, openSheet, closeSheet]);
+  const endTour = useCallback(() => { setTourOpen(false); markSeen(TOUR_FLAG); }, []);
+  useShortcuts({ sheetOpen, tourOpen, toggleSheet });
   useGlobalEffects();
 
   return (
     <div className="wrap">
       <div className="console">
-        <Header onExport={() => setExportOpen(true)} />
+        <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} />
         <div className="main">
           <ToolRail />
           <div className="screen">
@@ -47,11 +59,13 @@ function Shell() {
             <FrameStrip playIndex={playIndex} />
             <StatusBar />
           </div>
-          <aside className="side"><PalettePanel /></aside>
+          <aside className="side"><PalettePanel showCard={!sheetSeen && !tourOpen} onOpenSheet={openSheet} /></aside>
         </div>
       </div>
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
       <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
+      <ShortcutSheet open={sheetOpen} onClose={closeSheet} />
+      {tourOpen && <Tour onDone={endTour} />}
       <Toast />
     </div>
   );

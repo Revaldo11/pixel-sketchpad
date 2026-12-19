@@ -194,7 +194,7 @@ export function CanvasView({ playIndex }: { playIndex: number }) {
   useEffect(() => { drawRef.current(); }, [playIndex]);
 
   return (
-    <div className="stage" id="stage" ref={stageRef}>
+    <div className="stage" id="stage" ref={stageRef} data-tour="canvas">
       <canvas id="cv" ref={cvRef} aria-label="Drawing grid" />
       <GridTag />
     </div>

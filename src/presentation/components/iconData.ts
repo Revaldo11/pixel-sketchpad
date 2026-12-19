@@ -24,6 +24,7 @@ export const ICONS: Record<string, string> = {
   edit: "M11 1h2v1h1v1h1v2h-1v1h-1V5h-1V4h-1V3h-1V2h1zM9 4h1v1h1v1h1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H1v-4h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1z",
   xPng: "M2 2h12v12H2zM4 4v8h8V4zM5 9h2v2H5zM7 7h2v4H7zM9 8h2v3H9z",
   xSheet: "M1 4h4v8H1zM6 4h4v8H6zM11 4h4v8h-4z",
+  keyboard: "M1 3h14v2H1zM1 11h14v2H1zM1 3h2v10H1zM13 3h2v10h-2zM4 6h2v1H4zM7 6h2v1H7zM10 6h2v1h-2zM5 9h6v1H5z",
   xGif: "M2 3h12v10H2zM4 5v6h8V5zM6 6h1v4H6zM7 7h1v2H7zM8 7.5h1v1H8z",
 };
 
