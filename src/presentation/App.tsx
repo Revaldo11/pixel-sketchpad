@@ -9,6 +9,7 @@ import { Header } from './components/Header';
 import { OptionsBar } from './components/OptionsBar';
 import { PalettePanel } from './components/PalettePanel';
 import { ShortcutSheet } from './components/ShortcutSheet';
+import { Splash } from './components/Splash';
 import { StatusBar } from './components/StatusBar';
 import { Toast } from './components/Toast';
 import { ToolRail } from './components/ToolRail';
@@ -30,6 +31,11 @@ export function App({ store }: { store: EditorStore }) {
   );
 }
 
+function opensWithSplash(): boolean {
+  const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return nav?.type === 'navigate' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function Shell() {
   const [exportOpen, setExportOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -38,18 +44,20 @@ function Shell() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSeen, setSheetSeen] = useState(() => seen(SHEET_FLAG));
   const [tourOpen, setTourOpen] = useState(() => !seen(TOUR_FLAG));
+  const [splash, setSplash] = useState(opensWithSplash);
+  const endSplash = useCallback(() => setSplash(false), []);
   const openSheet = useCallback(() => { setSheetOpen(true); markSeen(SHEET_FLAG); setSheetSeen(true); }, []);
   // focus goes back to the header button, also when the opener (`?`, the sidebar card) is gone
   // deferred: the native dialog restores focus to the old element after its close event
   const closeSheet = useCallback(() => { setSheetOpen(false); setTimeout(() => document.getElementById('shortcuts')?.focus()); }, []);
   const toggleSheet = useCallback(() => (sheetOpen ? closeSheet() : openSheet()), [sheetOpen, openSheet, closeSheet]);
   const endTour = useCallback(() => { setTourOpen(false); markSeen(TOUR_FLAG); }, []);
-  useShortcuts({ sheetOpen, tourOpen, toggleSheet });
+  useShortcuts({ sheetOpen, tourOpen: tourOpen || splash, toggleSheet });
   useGlobalEffects();
 
   return (
     <div className="wrap">
-      <div className="console">
+      <div className="console" inert={splash}>
         <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} />
         <div className="main">
           <ToolRail />
@@ -65,7 +73,8 @@ function Shell() {
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
       <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
       <ShortcutSheet open={sheetOpen} onClose={closeSheet} />
-      {tourOpen && <Tour onDone={endTour} />}
+      {splash && <Splash onDone={endSplash} />}
+      {tourOpen && !splash && <Tour onDone={endTour} />}
       <Toast />
     </div>
   );

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CELLS } from '../src/presentation/components/Splash';
 import { nextStep } from '../src/presentation/components/Tour';
 import { GROUPS, SHORTCUTS, TOUR_FLAG, ariaKeys, byId, filterShortcuts, markSeen, seen } from '../src/presentation/shortcuts';
 
@@ -23,6 +24,12 @@ describe('filterShortcuts', () => {
   it('matches keys, ignoring case', () => expect(filterShortcuts('Z').flatMap(([, l]) => l.map((s) => s.id))).toContain('undo'));
   it('is case-insensitive on labels', () => expect(filterShortcuts('PENCIL')[0][1][0].id).toBe('pencil'));
   it('returns nothing for an unknown query', () => expect(filterShortcuts('qwertyuiop')).toEqual([]));
+});
+
+it('splash draws every logo pixel once', () => {
+  expect(new Set(CELLS.map((c) => `${c.x},${c.y}`)).size).toBe(CELLS.length);
+  expect(CELLS.filter((c) => c.face)).toHaveLength(36);
+  expect(CELLS).toHaveLength(56);
 });
 
 describe('tour', () => {

@@ -1024,6 +1024,84 @@ dialog.sheet[open] {
     display: inline;
   }
 }
+/* opening splash; --draw is how long the pencil takes */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--bg);
+  cursor: pointer;
+  animation: splashOut 0.35s ease-in calc(var(--draw) + 1.2s) both;
+}
+.splashLogo {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+.splashLogo > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.splashLogo rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splashPx 0.14s ease-out both;
+}
+.splashPen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  offset-rotate: 0deg;
+  offset-anchor: 9% 91%;
+  animation:
+    splashPen var(--draw) linear both,
+    splashPenOff 0.2s ease-in var(--draw) forwards;
+}
+.splash p {
+  margin: 0;
+  font: 700 clamp(30px, 7vw, 44px)/1.1 "Pixelify Sans", monospace;
+  animation: splashName 0.5s steps(15) var(--draw) both;
+}
+@keyframes splashPx {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes splashPen {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes splashPenOff {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes splashName {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes splashOut {
+  to {
+    opacity: 0;
+  }
+}
 /* interactive effects */
 .fx {
   position: fixed;
