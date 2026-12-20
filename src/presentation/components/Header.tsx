@@ -6,8 +6,8 @@ import { Icon } from './Icon';
 import { Kbd } from './Kbd';
 import { Tip } from './Tip';
 
-export function Header({ onExport, onShortcuts, sheetOpen, onGallery, onChangelog }: {
-  onExport: () => void; onShortcuts: () => void; sheetOpen: boolean; onGallery?: () => void; onChangelog?: () => void;
+export function Header({ onExport, onShortcuts, sheetOpen, onGallery }: {
+  onExport: () => void; onShortcuts: () => void; sheetOpen: boolean; onGallery?: () => void;
 }) {
   const { store, actions } = useApp();
   const h = useEditor((s) => ({
@@ -47,7 +47,6 @@ export function Header({ onExport, onShortcuts, sheetOpen, onGallery, onChangelo
           <Icon name="keyboard" /><span className="lbl-kb">Shortcuts</span><span className="lbl-touch">Gestures</span><span className="lbl-kb"><Kbd keys={['?']} /></span>
         </button>
         {onGallery && <button className="btn" id="gallery" title="Your saved artworks" onClick={() => { store.cue('click'); onGallery(); }}>Gallery</button>}
-        {onChangelog && <button className="btn" id="changelog" title="Release history" onClick={() => { store.cue('click'); onChangelog(); }}>Changelog</button>}
         <button className="btn primary" id="export" title="Export PNG, sprite sheet or GIF" onClick={onExport}><Icon name="download" />Export</button>
       </div>
     </header>

@@ -120,13 +120,13 @@ describe('EditorStore', () => {
   it('stops a guest at 3 frames until they sign in', () => {
     const { store } = makeStore();
     store.setGuest(true);
-    for (let i = 0; i < 3; i++) store.addFrame(false);
+    for (let i = 0; i < 2; i++) store.addFrame(false);
     store.addFrame(true);
-    expect(store.getState().doc.sprite.frames).toHaveLength(5);
+    expect(store.getState().doc.sprite.frames).toHaveLength(3);
     expect(store.getState().notice?.text).toMatch(/Sign in/);
     store.setGuest(false);
     store.addFrame(false);
-    expect(store.getState().doc.sprite.frames).toHaveLength(6);
+    expect(store.getState().doc.sprite.frames).toHaveLength(4);
   });
 
   it('will not animate a single frame', () => {

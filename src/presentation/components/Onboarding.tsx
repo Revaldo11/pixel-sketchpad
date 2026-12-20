@@ -8,7 +8,7 @@ const SWATCHES = [
 ];
 
 /** Landing page between the splash and the editor. */
-export function Onboarding({ onStart, onLogin, inert }: { onStart: () => void; onLogin?: () => void; inert: boolean }) {
+export function Onboarding({ onStart, onLogin, onChangelog, inert }: { onStart: () => void; onLogin?: () => void; onChangelog?: () => void; inert: boolean }) {
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [color, setColor] = useState(1);
   const [pop, setPop] = useState(false);
@@ -28,7 +28,10 @@ export function Onboarding({ onStart, onLogin, inert }: { onStart: () => void; o
     <div className="onb" inert={inert}>
       <header>
         <p className="onbName"><i aria-hidden="true" />Pixel Sketchpad</p>
-        {onLogin && <button className="btn" aria-haspopup="dialog" onClick={onLogin}><Icon name="user" />Login / Sign up</button>}
+        <div className="onbNav">
+          {onChangelog && <button className="btn" onClick={onChangelog}><Icon name="doc" />Changelog</button>}
+          {onLogin && <button className="btn" aria-haspopup="dialog" onClick={onLogin}><Icon name="user" />Login / Sign up</button>}
+        </div>
       </header>
       <main>
         <div className="onbText">

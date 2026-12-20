@@ -1655,6 +1655,11 @@ dialog.cl {
 .onb header .btn {
   padding: 0 18px;
 }
+.onbNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .onbName {
   display: flex;
   align-items: center;

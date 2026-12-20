@@ -105,11 +105,11 @@ function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog:
 
   return (
     <>
-      {onboarding && <Onboarding inert={splash} onStart={enterEditor} onLogin={gallery ? () => askLogin(false) : undefined} />}
+      {onboarding && <Onboarding inert={splash} onStart={enterEditor} onLogin={gallery ? () => askLogin(false) : undefined} onChangelog={changelog ? openChangelog : undefined} />}
       {editor && (
         <div className="wrap">
           <div className="console" inert={splash}>
-            <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} onGallery={gallery ? () => (signedIn ? setGalleryOpen(true) : askLogin(true)) : undefined} onChangelog={changelog ? openChangelog : undefined} />
+            <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} onGallery={gallery ? () => (signedIn ? setGalleryOpen(true) : askLogin(true)) : undefined} />
             <div className="main">
               <ToolRail />
               <div className="screen">
