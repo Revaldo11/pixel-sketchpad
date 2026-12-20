@@ -1354,6 +1354,10 @@ dialog.sheet[open] {
 }
 
 /* changelog */
+/* the page behind must not show its own scrollbar */
+html:has(dialog.cl[open]) {
+  overflow: hidden;
+}
 dialog.cl {
   width: 100%;
   height: 100%;

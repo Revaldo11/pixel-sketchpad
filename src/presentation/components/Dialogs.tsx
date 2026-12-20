@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EXPORT_SCALES, defaultScale, type ExportKind, type ExportOutcome } from '../../application/use-cases/export';
 import { useApp, useEditor } from '../hooks/context';
 import { Icon } from './Icon';
@@ -6,7 +6,8 @@ import { Icon } from './Icon';
 /** Opens/closes a native <dialog> from a boolean. */
 export function useDialog(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // layout effect: a dialog that starts open (/changelog) must cover the page before the first paint
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
