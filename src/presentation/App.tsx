@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EditorStore } from '../application/EditorStore';
-import type { GalleryPort } from '../application/ports';
+import type { ChangelogPort, GalleryPort } from '../application/ports';
 import { createActions } from './actions';
 import { Viewport } from './canvas/Viewport';
 import { CanvasView } from './components/CanvasView';
+import { ChangelogDialog } from './components/ChangelogDialog';
 import { ExportDialog, PreviewDialog, type Preview } from './components/Dialogs';
 import { FrameStrip } from './components/FrameStrip';
 import { GalleryDialog, SignedInDialog } from './components/GalleryDialog';
@@ -17,19 +18,20 @@ import { AppProvider, useApp, useEditor } from './hooks/context';
 import { usePlayback } from './hooks/usePlayback';
 import { useShortcuts } from './hooks/useShortcuts';
 
-export function App({ store, gallery }: { store: EditorStore; gallery: GalleryPort | null }) {
+export function App({ store, gallery, changelog }: { store: EditorStore; gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
   const app = useMemo(() => {
     const viewport = new Viewport();
     return { store, viewport, actions: createActions(store, viewport) };
   }, [store]);
   return (
     <AppProvider value={app}>
-      <Shell gallery={gallery} />
+      <Shell gallery={gallery} changelog={changelog} />
     </AppProvider>
   );
 }
 
-function Shell({ gallery }: { gallery: GalleryPort | null }) {
+function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
+  const [changelogOpen, setChangelogOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -41,7 +43,7 @@ function Shell({ gallery }: { gallery: GalleryPort | null }) {
   return (
     <div className="wrap">
       <div className="console">
-        <Header onExport={() => setExportOpen(true)} onGallery={gallery ? () => setGalleryOpen(true) : undefined} />
+        <Header onExport={() => setExportOpen(true)} onGallery={gallery ? () => setGalleryOpen(true) : undefined} onChangelog={changelog ? () => setChangelogOpen(true) : undefined} />
         <div className="main">
           <ToolRail />
           <div className="screen">
@@ -57,6 +59,7 @@ function Shell({ gallery }: { gallery: GalleryPort | null }) {
       <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
       {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
       {gallery && <SignedInDialog gallery={gallery} />}
+      {changelog && <ChangelogDialog changelog={changelog} open={changelogOpen} onClose={() => setChangelogOpen(false)} />}
       <Toast />
     </div>
   );

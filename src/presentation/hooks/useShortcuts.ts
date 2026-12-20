@@ -11,6 +11,8 @@ export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest?.('select,dialog,input')) return;
+      // Focus drops to <body> when the focused button inside an open dialog unmounts.
+      if (document.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();
       const mod = e.ctrlKey || e.metaKey;
       if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) actions.redo(); else actions.undo(); return; }

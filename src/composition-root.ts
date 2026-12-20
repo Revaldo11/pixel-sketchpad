@@ -6,8 +6,9 @@ import { WebAudioSfx } from './infrastructure/audio/WebAudioSfx';
 import { CanvasArtworkExporter } from './infrastructure/export/CanvasArtworkExporter';
 import { LocalStorageStorage } from './infrastructure/storage/LocalStorageStorage';
 import { fromEmailLink, supabase } from './infrastructure/supabase/client';
+import { SupabaseChangelog } from './infrastructure/supabase/SupabaseChangelog';
 import { SupabaseGallery } from './infrastructure/supabase/SupabaseGallery';
-import type { GalleryPort } from './application/ports';
+import type { ChangelogPort, GalleryPort } from './application/ports';
 
 export function createEditor(): EditorStore {
   const engine = new AudioEngine();
@@ -21,4 +22,8 @@ export function createEditor(): EditorStore {
 
 export function createGallery(): GalleryPort | null {
   return supabase && new SupabaseGallery(supabase, location.origin, fromEmailLink);
+}
+
+export function createChangelog(): ChangelogPort | null {
+  return supabase && new SupabaseChangelog(supabase);
 }

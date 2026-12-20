@@ -54,3 +54,23 @@ export interface GalleryPort {
   load(id: string): Promise<StoredProject>;
   remove(id: string): Promise<void>;
 }
+
+export type ChangeCategory = 'Added' | 'Changed' | 'Fixed' | 'Performance' | 'Security';
+export interface ChangelogEntry {
+  readonly category: ChangeCategory;
+  readonly text: string;
+  readonly ref: string | null;
+}
+export interface ChangelogRelease {
+  readonly version: string;
+  readonly kind: 'MAJOR' | 'MINOR' | 'PATCH' | 'NEXT';
+  readonly summary: string;
+  /** 'YYYY-MM-DD'; null while unreleased. */
+  readonly releasedAt: string | null;
+  /** Already ordered by position. */
+  readonly entries: readonly ChangelogEntry[];
+}
+export interface ChangelogPort {
+  /** Unreleased first, then newest first. */
+  list(): Promise<ChangelogRelease[]>;
+}

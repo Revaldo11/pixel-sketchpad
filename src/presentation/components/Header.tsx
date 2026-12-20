@@ -3,7 +3,7 @@ import { useApp, useEditor } from '../hooks/context';
 import { EXTRA_PATHS } from './iconData';
 import { Icon } from './Icon';
 
-export function Header({ onExport, onGallery }: { onExport: () => void; onGallery?: () => void }) {
+export function Header({ onExport, onGallery, onChangelog }: { onExport: () => void; onGallery?: () => void; onChangelog?: () => void }) {
   const { store, actions } = useApp();
   const h = useEditor((s) => ({
     size: s.doc.sprite.size, canUndo: s.canUndo, canRedo: s.canRedo, grid: s.settings.showGrid, sfx: s.prefs.sfx, music: s.prefs.music,
@@ -33,6 +33,7 @@ export function Header({ onExport, onGallery }: { onExport: () => void; onGaller
           <Icon name="sound" extra={[h.sfx ? EXTRA_PATHS.waves : EXTRA_PATHS.cross]} />
         </button>
         {onGallery && <button className="btn" id="gallery" title="Your saved artworks" onClick={() => { store.cue('click'); onGallery(); }}>Gallery</button>}
+        {onChangelog && <button className="btn" id="changelog" title="Riwayat rilis" onClick={() => { store.cue('click'); onChangelog(); }}>Changelog</button>}
         <button className="btn primary" id="export" title="Export PNG, sprite sheet or GIF" onClick={onExport}><Icon name="download" />Export</button>
       </div>
     </header>

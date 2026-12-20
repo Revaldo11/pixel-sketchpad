@@ -3,11 +3,8 @@ import type { Document } from '../../application/document';
 import type { ArtworkSummary, GalleryPort, StoredProject } from '../../application/ports';
 import type { Settings } from '../../application/state';
 import { parseProject, serializeProject } from '../storage/projectJson';
+import { unwrap } from './unwrap';
 
-function unwrap<T>({ data, error }: { data: T; error: { message: string } | null }): T {
-  if (error) throw new Error(error.message);
-  return data;
-}
 /** RLS hides other people's and deleted rows, so "no error, no row" still means nothing happened. */
 function touched(rows: unknown[] | null): void {
   if (!rows?.length) throw new Error('That artwork no longer exists.');
