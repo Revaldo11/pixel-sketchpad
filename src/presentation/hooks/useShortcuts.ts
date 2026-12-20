@@ -1,19 +1,20 @@
 import { useEffect } from 'react';
-import type { Tool } from '../../application/state';
+import { SHORTCUTS, byId, matchKeys } from '../shortcuts';
 import { useApp } from './context';
 
-const TOOL_KEYS: Record<string, Tool> = {
-  b: 'pencil', p: 'pencil', e: 'eraser', g: 'fill', f: 'fill', i: 'picker', l: 'line', r: 'rect', u: 'rect', o: 'ellipse', s: 'select',
-};
-
-export function useShortcuts(): void {
+export function useShortcuts({ sheetOpen, tourOpen, toggleSheet }: { sheetOpen: boolean; tourOpen: boolean; toggleSheet: () => void }): void {
   const { store, actions } = useApp();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest?.('select,dialog,input')) return;
+      if (tourOpen) return;
       // Focus drops to <body> when the focused button inside an open dialog unmounts.
-      if (document.querySelector('dialog[open]')) return;
+      if (!sheetOpen && document.querySelector('dialog[open]')) return;
+      const target = e.target as HTMLElement;
+      // before the dialog guard so `?` also closes the sheet; e.key, not code, so non-US layouts work
+      if (e.key === '?' && !target.closest?.('input,textarea,select')) { e.preventDefault(); toggleSheet(); return; }
+      if (sheetOpen || target.closest?.('select,dialog,input,textarea')) return;
       const k = e.key.toLowerCase();
+      const is = (id: string) => matchKeys(byId(id)).includes(k);
       const mod = e.ctrlKey || e.metaKey;
       if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) actions.redo(); else actions.undo(); return; }
       if (mod && k === 'y') { e.preventDefault(); actions.redo(); return; }
@@ -31,25 +32,26 @@ export function useShortcuts(): void {
         if (e.key === 'Escape') { e.preventDefault(); return store.clearSelection(); }
       }
       if (e.key === ' ') return; // pan, handled by the canvas
-      if (k === '+' || k === '=') return actions.zoomBy(1.5);
-      if (k === '-' || k === '_') return actions.zoomBy(1 / 1.5);
-      if (k === '0') return actions.zoomFit();
-      if (e.key === '[') return actions.stepBrush(-1);
-      if (e.key === ']') return actions.stepBrush(1);
-      if (e.key === 'Enter' && !(e.target as HTMLElement).closest?.('button')) { e.preventDefault(); return actions.togglePlay(); }
-      if (k === ',') return actions.stepFrame(-1);
-      if (k === '.') return actions.stepFrame(1);
-      if (k === 'd') return actions.addFrame(true);
-      if (k === 'a') return actions.addFrame(false);
-      if (k === 'k') return actions.toggleOnion();
-      if (k === 'x') return actions.cycleMirror();
-      if (k === 'c') return actions.toggleColorEdit();
-      if (k === 'h') return actions.toggleGrid();
-      if (k === 'm') return actions.toggleSfx();
-      if (k === 'n') return actions.toggleMusic();
-      if (TOOL_KEYS[k]) actions.selectTool(TOOL_KEYS[k]);
+      if (is('zoomIn')) return actions.zoomBy(1.5);
+      if (is('zoomOut')) return actions.zoomBy(1 / 1.5);
+      if (is('zoomFit')) return actions.zoomFit();
+      if (is('brushDown')) return actions.stepBrush(-1);
+      if (is('brushUp')) return actions.stepBrush(1);
+      if (is('play') && !target.closest?.('button')) { e.preventDefault(); return actions.togglePlay(); }
+      if (is('prevFrame')) return actions.stepFrame(-1);
+      if (is('nextFrame')) return actions.stepFrame(1);
+      if (is('dupFrame')) return actions.addFrame(true);
+      if (k === 'a') return actions.addFrame(false); // hidden alias: blank frame
+      if (is('onion')) return actions.toggleOnion();
+      if (is('mirror')) return actions.cycleMirror();
+      if (is('editColor')) return actions.toggleColorEdit();
+      if (is('grid')) return actions.toggleGrid();
+      if (is('sfx')) return actions.toggleSfx();
+      if (is('music')) return actions.toggleMusic();
+      const tool = SHORTCUTS.find((s) => s.tool && matchKeys(s).includes(k));
+      if (tool?.tool) actions.selectTool(tool.tool);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [store, actions]);
+  }, [store, actions, sheetOpen, tourOpen, toggleSheet]);
 }

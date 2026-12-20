@@ -3,8 +3,9 @@ import { MAX_COLORS, MIN_COLORS, PRESETS, isHex } from '../../domain/palette';
 import { colorUsage } from '../../domain/sprite';
 import { useApp, useEditor } from '../hooks/context';
 import { Icon } from './Icon';
+import { Kbd } from './Kbd';
 
-export function PalettePanel() {
+export function PalettePanel({ showCard, onOpenSheet }: { showCard: boolean; onOpenSheet: () => void }) {
   const { store, actions } = useApp();
   const p = useEditor((s) => ({
     palette: s.doc.palette, sprite: s.doc.sprite, color: s.settings.color, editing: s.editingColor, sample: s.isSample,
@@ -29,7 +30,7 @@ export function PalettePanel() {
         <b id="curSw" style={{ background: current.hex }} />
         <div><span>{current.name}</span><small>{current.hex}</small></div>
       </div>
-      <div className="palbox">
+      <div className="palbox" data-tour="palette">
         <div className="palhead">
           <label className="sel" htmlFor="palSel">Palette</label>
           <select id="palSel" aria-label="Palette set" value={p.palette.key} onChange={(e) => actions.applyPreset(e.target.value)}>
@@ -65,13 +66,11 @@ export function PalettePanel() {
           </div>
         )}
       </div>
-      <p className="keys">
-        <kbd>B</kbd> pencil <kbd>E</kbd> eraser <kbd>G</kbd> fill <kbd>I</kbd> pick <kbd>L</kbd> line <kbd>R</kbd> rect <kbd>O</kbd> ellipse <kbd>S</kbd> select <kbd>X</kbd> mirror <kbd>[</kbd> <kbd>]</kbd> brush size<br />
-        <kbd>,</kbd> <kbd>.</kbd> prev/next frame <kbd>D</kbd> duplicate <kbd>Enter</kbd> play <kbd>K</kbd> onion<br />
-        <kbd>Scroll</kbd> or <kbd>+</kbd> <kbd>−</kbd> zoom <kbd>0</kbd> fit · <kbd>Space</kbd>-drag or middle-drag to pan · two fingers on touch<br />
-        <kbd>H</kbd> grid lines <kbd>M</kbd> sfx <kbd>N</kbd> music <kbd>C</kbd> edit color <kbd>Ctrl Z</kbd> undo <kbd>Ctrl ⇧ Z</kbd> redo<br />
-        Right-click erases. <kbd>Alt</kbd>-click picks a color.
-      </p>
+      {showCard && (
+        <button className="movedcard" onClick={onOpenSheet}>
+          <b>Keyboard shortcuts moved here</b><span>See them all with <Kbd keys={['?']} /></span>
+        </button>
+      )}
       <p className="note">{colors.length} of {MAX_COLORS} colors. Edit a color and every pixel using it changes too.</p>
       {p.sample && <p className="note">A sample sprite is loaded; Clear to start fresh.</p>}
     </>

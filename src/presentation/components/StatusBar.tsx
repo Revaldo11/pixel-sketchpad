@@ -1,9 +1,6 @@
-import { BRUSH_TOOLS, type Tool } from '../../application/state';
+import { BRUSH_TOOLS } from '../../application/state';
 import { useApp, useEditor, useViewportValue } from '../hooks/context';
-
-const NAMES: Record<Tool, string> = {
-  pencil: 'Pencil', eraser: 'Eraser', fill: 'Fill bucket', picker: 'Eyedropper', line: 'Line', rect: 'Rectangle', ellipse: 'Ellipse', select: 'Select',
-};
+import { byId } from '../shortcuts';
 
 export function StatusBar() {
   const { viewport } = useApp();
@@ -15,7 +12,7 @@ export function StatusBar() {
   const info = [
     `${s.size} × ${s.size}`,
     s.n > 1 ? `frame ${s.cur + 1}/${s.n}` : null,
-    s.playing ? 'Playing' : NAMES[s.tool],
+    s.playing ? 'Playing' : byId(s.tool).label,
     s.brush > 1 && BRUSH_TOOLS.includes(s.tool) && !s.playing ? `${s.brush}×${s.brush} brush` : null,
     s.mirror !== 'off' ? 'mirror' : null,
   ].filter(Boolean).join(' · ');
@@ -23,6 +20,7 @@ export function StatusBar() {
     <div className="status">
       <span id="pos">{s.hint ?? pos}</span>
       <span className={`nowp${s.music ? ' on' : ''}`}>♫ Pocket tune</span>
+      {!s.playing && <span className="thint">{byId(s.tool).hint}</span>}
       <span id="info">{info}</span>
     </div>
   );

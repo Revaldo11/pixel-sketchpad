@@ -593,20 +593,45 @@ select {
   border: 3px solid var(--ink);
   border-radius: 11px;
 }
-.keys {
-  font-size: 13px;
-  color: var(--mute);
-  line-height: 1.6;
-  margin: 0;
+.keyset {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
 }
-.keys kbd {
+kbd.kbd {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
   font:
-    500 12px "Pixelify Sans",
+    500 12px/1.5 "Pixelify Sans",
     monospace;
+  color: var(--ink);
   background: var(--btn);
-  padding: 1px 6px;
+  padding: 0 6px;
   border-radius: 5px;
   box-shadow: 0 2px 0 var(--btnEdge);
+}
+.movedcard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 2px dashed var(--mute);
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--mute);
+}
+.movedcard b {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.movedcard:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
 }
 .note {
   font-size: 13px;
@@ -682,7 +707,8 @@ dialog p {
   .cur {
     flex: 0 0 auto;
   }
-  .keys {
+  .nowp:not(.on),
+  .nowp.on + .thint {
     display: none;
   }
 }
@@ -721,13 +747,359 @@ dialog p {
     aspect-ratio: 1;
   }
   .rail .btn {
-    width: auto;
+    width: 100%;
+    height: 48px;
+  }
+  .rail .tipwrap {
     flex: 1 1 0;
     max-width: 64px;
-    height: 48px;
+  }
+  .tipwrap.right > [role="tooltip"] {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
   }
   header .bar {
     width: 100%;
+  }
+}
+/* shortcuts: badges, tooltips, sheet, tour */
+.rail .btn {
+  position: relative;
+}
+.badge {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  font:
+    500 12px/1 "Pixelify Sans",
+    monospace;
+  color: light-dark(#6b6570, #cfc9d6);
+}
+.rail .btn[aria-pressed="true"] .badge {
+  color: #ffe3df;
+}
+.btn.pressed {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btnEdge);
+}
+.tipwrap {
+  position: relative;
+  display: inline-flex;
+}
+.tipwrap > [role="tooltip"] {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  line-height: 1.3;
+  padding: 6px 9px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.tipwrap > [role="tooltip"][hidden] {
+  display: none;
+}
+.tipwrap > [role="tooltip"] small {
+  opacity: 0.75;
+  font-size: 12px;
+}
+.tiprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tipwrap.right > [role="tooltip"] {
+  left: 70px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.tipwrap.top > [role="tooltip"] {
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.lbl-touch {
+  display: none;
+}
+.thint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #cfc9d6;
+}
+dialog.sheet {
+  width: 980px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  padding: 0;
+}
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+dialog.sheet {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  transition:
+    display 0.18s allow-discrete,
+    overlay 0.18s allow-discrete;
+  animation: dlgOut 0.18s ease-in both;
+}
+dialog.sheet[open] {
+  animation: dlgIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+.sheet::backdrop {
+  animation: ovOut 0.18s ease-in both;
+}
+.sheet[open]::backdrop {
+  animation: ovIn 0.24s ease-out both;
+}
+.sgrid section {
+  animation: grpIn 0.3s ease-out both;
+}
+@keyframes ovIn {
+  from {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+@keyframes ovOut {
+  to {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+@keyframes dlgIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+@keyframes dlgOut {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+@keyframes grpIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sheetin {
+  padding: 20px 24px;
+}
+.sheethead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.sheethead h2 {
+  flex: 1 1 auto;
+}
+.sheethead input {
+  min-height: 44px;
+  width: 240px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--btn);
+  color: var(--ink);
+  font: inherit;
+}
+.sheethead input:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.btn.close {
+  width: 44px;
+  padding: 0;
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 28px;
+}
+.sgrid h3 {
+  margin: 0 0 4px;
+  font:
+    600 13px "Pixelify Sans",
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.slist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.slist li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--shell2);
+  font-size: 15px;
+}
+.sfoot {
+  margin-top: 16px;
+}
+.tour {
+  position: fixed;
+  z-index: 60;
+  width: 300px;
+  background: var(--shell);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow:
+    0 12px 30px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 2px var(--red);
+}
+.tour h2 {
+  margin: 0;
+  font:
+    700 18px "Pixelify Sans",
+    monospace;
+}
+.tour h2 small {
+  float: right;
+  font:
+    500 13px "Pixelify Sans",
+    monospace;
+  color: var(--mute);
+}
+.tour p {
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+.tour .bar {
+  justify-content: flex-end;
+}
+.tour-hl {
+  outline: 3px solid var(--red) !important;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (max-width: 600px) {
+  .sgrid {
+    grid-template-columns: 1fr;
+  }
+  dialog.sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 16px 16px 0 0;
+  }
+  .sheethead input {
+    order: 3;
+    width: 100%;
+  }
+  .tour {
+    left: 0 !important;
+    top: auto !important;
+    bottom: 0;
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+  }
+}
+@media (hover: none) {
+  .badge,
+  .tipwrap > [role="tooltip"],
+  .movedcard,
+  .lbl-kb {
+    display: none;
+  }
+  .lbl-touch {
+    display: inline;
+  }
+}
+/* opening splash; --draw is how long the pencil takes */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--bg);
+  cursor: pointer;
+  animation: splashOut 0.35s ease-in calc(var(--draw) + 1.2s) both;
+}
+.splashLogo {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+.splashLogo > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.splashLogo rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splashPx 0.14s ease-out both;
+}
+.splashPen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  offset-rotate: 0deg;
+  offset-anchor: 9% 91%;
+  animation:
+    splashPen var(--draw) linear both,
+    splashPenOff 0.2s ease-in var(--draw) forwards;
+}
+.splash p {
+  margin: 0;
+  font: 700 clamp(30px, 7vw, 44px)/1.1 "Pixelify Sans", monospace;
+  animation: splashName 0.5s steps(15) var(--draw) both;
+}
+@keyframes splashPx {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes splashPen {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes splashPenOff {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes splashName {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes splashOut {
+  to {
+    opacity: 0;
   }
 }
 /* interactive effects */
@@ -906,6 +1278,14 @@ dialog p {
   opacity: 0.9;
 }
 @media (prefers-reduced-motion: reduce) {
+  dialog.sheet,
+  dialog.sheet[open],
+  .sheet::backdrop,
+  .sheet[open]::backdrop,
+  .sgrid section {
+    animation: none;
+    transition: none;
+  }
   #music .eq rect {
     animation: none !important;
   }
