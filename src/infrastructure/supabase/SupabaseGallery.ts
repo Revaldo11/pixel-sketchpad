@@ -22,6 +22,14 @@ export class SupabaseGallery implements GalleryPort {
   async signIn(email: string): Promise<void> {
     unwrap(await this.client.auth.signInWithOtp({ email, options: { emailRedirectTo: this.redirectTo } }));
   }
+  async signInWithPassword(email: string, password: string): Promise<void> {
+    const { error } = await this.client.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message);
+  }
+  async signUp(email: string, password: string): Promise<boolean> {
+    const { session } = unwrap(await this.client.auth.signUp({ email, password, options: { emailRedirectTo: this.redirectTo } }));
+    return session !== null;
+  }
   async signOut(): Promise<void> {
     const { error } = await this.client.auth.signOut();
     if (error) throw new Error(error.message);

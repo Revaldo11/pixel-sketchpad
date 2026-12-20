@@ -68,9 +68,11 @@ export function filterShortcuts(q: string): Array<[Group, Shortcut[]]> {
 }
 
 type Flags = Pick<Storage, 'getItem' | 'setItem'>;
-const storage = (): Flags | undefined => { try { return globalThis.localStorage; } catch { return undefined; } };
+export const storage = (kind: 'localStorage' | 'sessionStorage' = 'localStorage'): Flags | undefined => { try { return globalThis[kind]; } catch { return undefined; } };
 export const SHEET_FLAG = 'shortcutsSeen';
 export const TOUR_FLAG = 'tourSeen';
+/** Kept in sessionStorage: a reload stays in the editor, a new tab starts at the onboarding page again. */
+export const ONBOARDING_FLAG = 'onboardingSeen';
 /** One-time UI flags. Unreadable storage counts as seen so nothing nags on every visit. */
 export function seen(key: string, s: Flags | undefined = storage()): boolean {
   try { return !s || s.getItem(key) === '1'; } catch { return true; }

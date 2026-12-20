@@ -1631,3 +1631,401 @@ dialog.cl {
     animation: none;
   }
 }
+
+/* onboarding */
+.onb {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.onb header {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px clamp(16px, 4.4vw, 56px);
+}
+.onb .btn {
+  font-weight: 600;
+}
+.onb header .btn {
+  padding: 0 18px;
+}
+.onbName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 700 28px/1 "Pixelify Sans", monospace;
+}
+.onbName i {
+  width: 22px;
+  height: 22px;
+  background: var(--red);
+  box-shadow: 4px 4px 0 var(--redD);
+}
+.onb main {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 5.6vw, 72px);
+  padding: 16px clamp(16px, 4.4vw, 56px) 72px;
+}
+.onbText {
+  flex: 1 1 380px;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+.onbTag {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #3a3640;
+  color: #a9e07a;
+  font: 500 14px/1.5 "Pixelify Sans", monospace;
+  letter-spacing: 0.04em;
+}
+.onb h1 {
+  flex: none;
+  font-size: clamp(40px, 11vw, 60px);
+  letter-spacing: normal;
+}
+.onbText p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--mute);
+  max-width: 440px;
+}
+.onb .onbCta {
+  min-height: 56px;
+  padding: 0 26px;
+  margin-top: 6px;
+  gap: 12px;
+  font-size: 19px;
+}
+.onbCta svg {
+  transition: transform 0.25s;
+}
+.onbCta:hover svg {
+  transform: translateX(5px);
+}
+.onbCard {
+  flex: 0 0 auto;
+  width: 360px;
+  max-width: 100%;
+  background: var(--shell);
+  border-radius: 22px 22px 44px 22px;
+  padding: 20px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -6px 0 var(--shell2),
+    0 18px 40px -20px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.onbScreen {
+  background: #3a3640;
+  border-radius: 14px 14px 30px 14px;
+  padding: 14px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+  color: #a9e07a;
+}
+.onbScreen > div {
+  height: 210px;
+  border-radius: 4px;
+  background: repeating-conic-gradient(var(--chkA) 0 25%, var(--chkB) 0 50%) 0
+    0/20px 20px;
+  display: grid;
+  place-items: center;
+}
+.onbScreen p {
+  margin: 8px 0 0;
+  font: 500 13px/1.5 "Pixelify Sans", monospace;
+  display: flex;
+  justify-content: space-between;
+}
+.onbPop {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.onbPop svg {
+  display: block;
+  animation: bob 3s ease-in-out infinite;
+}
+.onbPop path {
+  transition: fill 0.55s ease;
+}
+.onbPop path:first-child {
+  fill: var(--c);
+}
+.onbPop .shade {
+  fill: color-mix(in srgb, var(--c) 60%, black);
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.onbSwatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+.onbSwatches b {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.25s;
+}
+.onbSwatches .on {
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+    0 0 0 3px var(--shell),
+    0 0 0 6px var(--ink);
+}
+
+/* dialogs that rise in and sink out */
+dialog.soft {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    opacity 0.3s ease,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+dialog.soft::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+dialog.soft[open] {
+  opacity: 1;
+  transform: none;
+}
+dialog.soft[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.soft[open] {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+  }
+  dialog.soft[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* login and sign-up */
+dialog.auth {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+}
+.authIn {
+  position: relative;
+  padding: 28px;
+}
+.auth .close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.auth h2 {
+  font-size: 30px;
+  margin: 0 52px 6px 0;
+}
+.auth h2 + p {
+  margin: 0 0 20px;
+  color: var(--mute);
+}
+.authTabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px;
+  border-radius: 10px;
+  background: #3a3640;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+  margin-bottom: 20px;
+}
+.authTabs::before {
+  content: "";
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: calc(50% - 6px);
+  border-radius: 8px;
+  background: var(--red);
+  box-shadow: 0 1px 0 var(--redD);
+  transition: transform 0.4s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.authTabs.right::before {
+  transform: translateX(100%);
+}
+.authTabs button {
+  position: relative;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
+  cursor: pointer;
+}
+.auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.authField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.authField > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.authField label {
+  font-weight: 500;
+  font-size: 15px;
+}
+.authField input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--ink);
+  font: 500 16px Rubik, system-ui, sans-serif;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.authField input::placeholder {
+  color: currentColor;
+  opacity: 0.62;
+}
+.authField input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 3px var(--redD);
+}
+.authField input:focus,
+.authTabs button:focus-visible,
+.authLink:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.authLink:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.authLink {
+  min-height: 32px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.authMore {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 0.35s ease;
+}
+.authMore.on {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* side padding: room for the focus ring inside the clipped area */
+.authMore > div {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -5px;
+  padding: 0 5px;
+}
+.auth .authHint {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 20px;
+  color: light-dark(#1f5a35, #a9e07a);
+}
+.auth .authHint.bad {
+  color: light-dark(#7d1f2b, #f28b8b);
+}
+.auth .btn.primary {
+  min-height: 52px;
+  font-weight: 600;
+  font-size: 18px;
+}
+.auth .btn.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.auth .authSwitch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--mute);
+}
+.authSwitch .authLink {
+  font-size: 15px;
+  color: var(--ink);
+}
+.authDone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+}
+.authDone .onbScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  margin-top: 40px;
+}
+.authDone .onbScreen svg {
+  width: 64px;
+  height: 64px;
+  shape-rendering: crispEdges;
+}
+.authDone .onbScreen p {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+.authDone h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.authDone h2 + p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onbCta svg,
+  .onbPop,
+  .onbPop *,
+  .onbSwatches b,
+  dialog.soft,
+  dialog.soft::backdrop,
+  .authTabs::before,
+  .authMore {
+    animation: none;
+    transition: none;
+  }
+}

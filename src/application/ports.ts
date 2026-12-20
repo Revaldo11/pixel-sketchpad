@@ -46,6 +46,9 @@ export interface GalleryPort {
   readonly fromEmailLink: boolean;
   onUser(listener: (email: string | null) => void): () => void;
   signIn(email: string): Promise<void>;
+  signInWithPassword(email: string, password: string): Promise<void>;
+  /** False when the person must first open the confirmation email. */
+  signUp(email: string, password: string): Promise<boolean>;
   signOut(): Promise<void>;
   /** Newest first. */
   list(): Promise<ArtworkSummary[]>;

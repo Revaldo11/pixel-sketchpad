@@ -116,4 +116,11 @@ describe('SupabaseGallery', () => {
   it('rejects malformed artwork data', async () => {
     await expect(gallery({ data: { data: { N: 16 } } }).load('x')).rejects.toThrow();
   });
+  it('reports whether a sign-up still needs the confirmation email', async () => {
+    const signUp = (session: unknown, error: unknown = null) => new SupabaseGallery(
+      { auth: { signUp: async () => ({ data: { user: {}, session }, error }) } } as unknown as SupabaseClient, 'http://localhost').signUp('a@b.co', '12345678');
+    expect(await signUp({})).toBe(true);
+    expect(await signUp(null)).toBe(false);
+    await expect(signUp(null, { message: 'weak' })).rejects.toThrow('weak');
+  });
 });

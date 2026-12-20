@@ -26,6 +26,10 @@ export const ICONS: Record<string, string> = {
   xSheet: "M1 4h4v8H1zM6 4h4v8H6zM11 4h4v8h-4z",
   keyboard: "M1 3h14v2H1zM1 11h14v2H1zM1 3h2v10H1zM13 3h2v10h-2zM4 6h2v1H4zM7 6h2v1H7zM10 6h2v1h-2zM5 9h6v1H5z",
   xGif: "M2 3h12v10H2zM4 5v6h8V5zM6 6h1v4H6zM7 7h1v2H7zM8 7.5h1v1H8z",
+  user: "M6 2h4v1h1v3h-1v1H6V6H5V3h1zM3 10h10v1h1v4H2v-4h1z",
+  arrow: "M2 7h9V5h2v2h1v2h-1v2h-2V9H2zM9 3h2v2H9zM9 11h2v2H9z",
+  close: "M3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM11 11h2v2h-2zM11 3h2v2h-2zM9 5h2v2H9zM5 9h2v2H5zM3 11h2v2H3z",
+  check: "M13 4h2v2h-2zM11 6h2v2h-2zM9 8h2v2H9zM7 10h2v2H7zM5 8h2v2H5zM3 6h2v2H3z",
 };
 
 export const EXTRA_PATHS = {

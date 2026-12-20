@@ -3,12 +3,14 @@ import type { EditorStore } from '../application/EditorStore';
 import type { ChangelogPort, GalleryPort } from '../application/ports';
 import { createActions } from './actions';
 import { Viewport } from './canvas/Viewport';
+import { AuthDialog } from './components/AuthDialog';
 import { CanvasView } from './components/CanvasView';
 import { ChangelogDialog } from './components/ChangelogDialog';
 import { ExportDialog, PreviewDialog, type Preview } from './components/Dialogs';
 import { FrameStrip } from './components/FrameStrip';
 import { GalleryDialog, SignedInDialog } from './components/GalleryDialog';
 import { Header } from './components/Header';
+import { Onboarding } from './components/Onboarding';
 import { OptionsBar } from './components/OptionsBar';
 import { PalettePanel } from './components/PalettePanel';
 import { ShortcutSheet } from './components/ShortcutSheet';
@@ -20,7 +22,7 @@ import { Tour } from './components/Tour';
 import { AppProvider, useApp, useEditor } from './hooks/context';
 import { usePlayback } from './hooks/usePlayback';
 import { useShortcuts } from './hooks/useShortcuts';
-import { SHEET_FLAG, TOUR_FLAG, markSeen, seen } from './shortcuts';
+import { ONBOARDING_FLAG, SHEET_FLAG, TOUR_FLAG, markSeen, seen, storage } from './shortcuts';
 
 export function App({ store, gallery, changelog }: { store: EditorStore; gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
   const app = useMemo(() => {
@@ -51,40 +53,57 @@ function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog:
   const [tourOpen, setTourOpen] = useState(() => !seen(TOUR_FLAG));
   const [splash, setSplash] = useState(opensWithSplash);
   const endSplash = useCallback(() => setSplash(false), []);
+  const [onboarding, setOnboarding] = useState(() => !seen(ONBOARDING_FLAG, storage('sessionStorage')));
+  const [authOpen, setAuthOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [galleryWanted, setGalleryWanted] = useState(false);
+  const askLogin = (forGallery: boolean) => { setGalleryWanted(forGallery); setAuthOpen(true); };
+  const enterEditor = useCallback(() => { setOnboarding(false); markSeen(ONBOARDING_FLAG, storage('sessionStorage')); }, []);
+  useEffect(() => gallery?.onUser((email) => setSignedIn(!!email)), [gallery]);
+  // a signed-in person skips the onboarding, but first gets to read the dialog's welcome message
+  useEffect(() => { if (signedIn && !authOpen) enterEditor(); }, [signedIn, authOpen, enterEditor]);
   const openSheet = useCallback(() => { setSheetOpen(true); markSeen(SHEET_FLAG); setSheetSeen(true); }, []);
   // focus goes back to the header button, also when the opener (`?`, the sidebar card) is gone
   // deferred: the native dialog restores focus to the old element after its close event
   const closeSheet = useCallback(() => { setSheetOpen(false); setTimeout(() => document.getElementById('shortcuts')?.focus()); }, []);
   const toggleSheet = useCallback(() => (sheetOpen ? closeSheet() : openSheet()), [sheetOpen, openSheet, closeSheet]);
   const endTour = useCallback(() => { setTourOpen(false); markSeen(TOUR_FLAG); }, []);
-  useShortcuts({ sheetOpen, tourOpen: tourOpen || splash, toggleSheet });
+  useShortcuts({ sheetOpen, tourOpen: tourOpen || splash || onboarding, toggleSheet });
   useGlobalEffects();
 
   return (
-    <div className="wrap">
-      <div className="console" inert={splash}>
-        <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} onGallery={gallery ? () => setGalleryOpen(true) : undefined} onChangelog={changelog ? () => setChangelogOpen(true) : undefined} />
-        <div className="main">
-          <ToolRail />
-          <div className="screen">
-            <OptionsBar />
-            <CanvasView playIndex={playIndex} />
-            <FrameStrip playIndex={playIndex} />
-            <StatusBar />
+    <>
+      {onboarding ? (
+        <Onboarding inert={splash} onStart={enterEditor} onLogin={gallery ? () => askLogin(false) : undefined} />
+      ) : (
+        <div className="wrap">
+          <div className="console" inert={splash}>
+            <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} onGallery={gallery ? () => (signedIn ? setGalleryOpen(true) : askLogin(true)) : undefined} onChangelog={changelog ? () => setChangelogOpen(true) : undefined} />
+            <div className="main">
+              <ToolRail />
+              <div className="screen">
+                <OptionsBar />
+                <CanvasView playIndex={playIndex} />
+                <FrameStrip playIndex={playIndex} />
+                <StatusBar />
+              </div>
+              <aside className="side"><PalettePanel showCard={!sheetSeen && !tourOpen} onOpenSheet={openSheet} /></aside>
+            </div>
           </div>
-          <aside className="side"><PalettePanel showCard={!sheetSeen && !tourOpen} onOpenSheet={openSheet} /></aside>
+          <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
+          <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
+          {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
+          {gallery && <SignedInDialog gallery={gallery} />}
+          {changelog && <ChangelogDialog changelog={changelog} open={changelogOpen} onClose={() => setChangelogOpen(false)} />}
+          <ShortcutSheet open={sheetOpen} onClose={closeSheet} />
+          {tourOpen && !splash && <Tour onDone={endTour} />}
+          <Toast />
         </div>
-      </div>
-      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
-      <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
-      {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
-      {gallery && <SignedInDialog gallery={gallery} />}
-      {changelog && <ChangelogDialog changelog={changelog} open={changelogOpen} onClose={() => setChangelogOpen(false)} />}
-      <ShortcutSheet open={sheetOpen} onClose={closeSheet} />
+      )}
+      {gallery && <AuthDialog gallery={gallery} open={authOpen} onClose={(finished) => { setAuthOpen(false); if (finished) enterEditor(); }}
+        onSignedIn={galleryWanted ? () => { setAuthOpen(false); setGalleryOpen(true); } : undefined} />}
       {splash && <Splash onDone={endSplash} />}
-      {tourOpen && !splash && <Tour onDone={endTour} />}
-      <Toast />
-    </div>
+    </>
   );
 }
 

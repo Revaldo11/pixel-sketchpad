@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { authReady } from '../src/presentation/components/AuthDialog';
 import { CELLS } from '../src/presentation/components/Splash';
 import { nextStep } from '../src/presentation/components/Tour';
 import { GROUPS, SHORTCUTS, TOUR_FLAG, ariaKeys, byId, filterShortcuts, markSeen, seen } from '../src/presentation/shortcuts';
@@ -44,4 +45,13 @@ describe('tour', () => {
     markSeen(TOUR_FLAG, s);
     expect(seen(TOUR_FLAG, s)).toBe(true);
   });
+});
+
+it('auth form needs a valid email, and 8 matching characters to sign up', () => {
+  expect(authReady('login', ' a@b.co ', 'x', '')).toBe(true);
+  expect(authReady('login', 'a@b', 'x', '')).toBe(false);
+  expect(authReady('login', 'a@b.co', '', '')).toBe(false);
+  expect(authReady('signup', 'a@b.co', '12345678', '12345678')).toBe(true);
+  expect(authReady('signup', 'a@b.co', '1234567', '1234567')).toBe(false);
+  expect(authReady('signup', 'a@b.co', '12345678', '12345679')).toBe(false);
 });
