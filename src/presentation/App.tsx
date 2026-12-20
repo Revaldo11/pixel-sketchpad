@@ -63,6 +63,7 @@ function opensWithSplash(): boolean {
 }
 
 function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
+  const { store } = useApp();
   const [changelogOpen, openChangelog, closeChangelog] = useChangelogRoute();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -98,6 +99,7 @@ function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog:
   const closeSheet = useCallback(() => { setSheetOpen(false); setTimeout(() => document.getElementById('shortcuts')?.focus()); }, []);
   const toggleSheet = useCallback(() => (sheetOpen ? closeSheet() : openSheet()), [sheetOpen, openSheet, closeSheet]);
   const endTour = useCallback(() => { setTourOpen(false); markSeen(TOUR_FLAG); }, []);
+  useEffect(() => { store.setGuest(!!gallery && !signedIn); }, [store, gallery, signedIn]);
   useShortcuts({ sheetOpen, tourOpen: tourOpen || splash || !editor, toggleSheet });
   useGlobalEffects();
 
@@ -119,7 +121,7 @@ function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog:
               <aside className="side"><PalettePanel showCard={!sheetSeen && !tourOpen} onOpenSheet={openSheet} /></aside>
             </div>
           </div>
-          <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
+          <ExportDialog open={exportOpen} locked={!!gallery && !signedIn} onClose={() => setExportOpen(false)} onPreview={setPreview} />
           <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
           {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
           {gallery && <SignedInDialog gallery={gallery} />}

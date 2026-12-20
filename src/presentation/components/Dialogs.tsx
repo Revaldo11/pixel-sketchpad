@@ -18,7 +18,7 @@ export function useDialog(open: boolean) {
 
 export type Preview = Extract<ExportOutcome, { status: 'preview' }>;
 
-export function ExportDialog({ open, onClose, onPreview }: { open: boolean; onClose: () => void; onPreview: (p: Preview) => void }) {
+export function ExportDialog({ open, locked, onClose, onPreview }: { open: boolean; locked: boolean; onClose: () => void; onPreview: (p: Preview) => void }) {
   const { store, actions } = useApp();
   const ref = useDialog(open);
   const e = useEditor((s) => ({ size: s.doc.sprite.size, n: s.doc.sprite.frames.length, cur: s.doc.frameIndex, fps: s.settings.fps }));
@@ -42,10 +42,10 @@ export function ExportDialog({ open, onClose, onPreview }: { open: boolean; onCl
       </label>
       <div className="xopts">
         <button className="xopt" onClick={() => run('png')}><Icon name="xPng" /><b>PNG — this frame</b><small>Frame {e.cur + 1} · {px} × {px} px</small></button>
-        <button className="xopt" disabled={!many} onClick={() => run('sheet')}><Icon name="xSheet" /><b>Sprite sheet PNG</b>
-          <small>{many ? `${e.n} frames in a row · ${px * e.n} × ${px} px` : 'Add frames to make a sheet'}</small></button>
-        <button className="xopt" disabled={!many} onClick={() => run('gif')}><Icon name="xGif" /><b>Animated GIF</b>
-          <small>{many ? `${e.n} frames · ${e.fps} fps · loops · ${px} × ${px} px` : 'Add frames to animate'}</small></button>
+        <button className="xopt" disabled={locked || !many} onClick={() => run('sheet')}><Icon name="xSheet" /><b>Sprite sheet PNG</b>
+          <small>{locked ? 'Sign in to unlock' : many ? `${e.n} frames in a row · ${px * e.n} × ${px} px` : 'Add frames to make a sheet'}</small></button>
+        <button className="xopt" disabled={locked || !many} onClick={() => run('gif')}><Icon name="xGif" /><b>Animated GIF</b>
+          <small>{locked ? 'Sign in to unlock' : many ? `${e.n} frames · ${e.fps} fps · loops · ${px} × ${px} px` : 'Add frames to animate'}</small></button>
       </div>
       <div className="bar" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => { store.cue('click'); onClose(); }}>Cancel</button></div>
     </dialog>

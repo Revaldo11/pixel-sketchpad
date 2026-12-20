@@ -117,6 +117,18 @@ describe('EditorStore', () => {
     expect(store.getState().playing).toBe(false);
   });
 
+  it('stops a guest at 3 frames until they sign in', () => {
+    const { store } = makeStore();
+    store.setGuest(true);
+    for (let i = 0; i < 3; i++) store.addFrame(false);
+    store.addFrame(true);
+    expect(store.getState().doc.sprite.frames).toHaveLength(5);
+    expect(store.getState().notice?.text).toMatch(/Sign in/);
+    store.setGuest(false);
+    store.addFrame(false);
+    expect(store.getState().doc.sprite.frames).toHaveLength(6);
+  });
+
   it('will not animate a single frame', () => {
     const { store } = makeStore();
     store.setPlaying(true);
