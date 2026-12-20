@@ -47,7 +47,7 @@ export function Header({ onExport, onShortcuts, sheetOpen, onGallery, onChangelo
           <Icon name="keyboard" /><span className="lbl-kb">Shortcuts</span><span className="lbl-touch">Gestures</span><span className="lbl-kb"><Kbd keys={['?']} /></span>
         </button>
         {onGallery && <button className="btn" id="gallery" title="Your saved artworks" onClick={() => { store.cue('click'); onGallery(); }}>Gallery</button>}
-        {onChangelog && <button className="btn" id="changelog" title="Riwayat rilis" onClick={() => { store.cue('click'); onChangelog(); }}>Changelog</button>}
+        {onChangelog && <button className="btn" id="changelog" title="Release history" onClick={() => { store.cue('click'); onChangelog(); }}>Changelog</button>}
         <button className="btn primary" id="export" title="Export PNG, sprite sheet or GIF" onClick={onExport}><Icon name="download" />Export</button>
       </div>
     </header>

@@ -13,9 +13,9 @@ const releases: ChangelogRelease[] = [
 
 describe('changelog', () => {
   it('formats dates the way the design shows them', () => {
-    expect(releaseDate('2026-12-19')).toBe('19 DES 2026');
-    expect(releaseDate('2026-12-01')).toBe('1 DES 2026');
-    expect(releaseDate(null)).toBe('SEDANG DIKERJAKAN');
+    expect(releaseDate('2026-12-19')).toBe('DEC 19, 2026');
+    expect(releaseDate('2026-12-01')).toBe('DEC 1, 2026');
+    expect(releaseDate(null)).toBe('IN PROGRESS');
   });
   it('groups by first appearance and keeps entry order', () => {
     const g = groupEntries(releases[1].entries);

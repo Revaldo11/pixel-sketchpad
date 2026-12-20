@@ -8,9 +8,9 @@ const COLORS: Record<ChangeCategory, string> = {
 };
 const CHIPS: (ChangeCategory | null)[] = [null, ...(Object.keys(COLORS) as ChangeCategory[])];
 const BUMPS = [
-  ['MAJOR', '1.x.x menjadi 2.0.0. Ada perubahan yang tidak kompatibel dengan versi lama.'],
-  ['MINOR', '1.0.x menjadi 1.1.0. Fitur baru yang tetap kompatibel.'],
-  ['PATCH', '1.0.0 menjadi 1.0.1. Hanya perbaikan bug.'],
+  ['MAJOR', '1.x.x becomes 2.0.0. Contains changes that are not compatible with older versions.'],
+  ['MINOR', '1.0.x becomes 1.1.0. New features that stay compatible.'],
+  ['PATCH', '1.0.0 becomes 1.0.1. Bug fixes only.'],
 ];
 
 export function ChangelogDialog({ changelog, open, onClose }: { changelog: ChangelogPort; open: boolean; onClose: () => void }) {
@@ -37,44 +37,44 @@ export function ChangelogDialog({ changelog, open, onClose }: { changelog: Chang
     // The close event fires late: ignore one that lands after the dialog was reopened.
     <dialog ref={ref} className="cl" aria-labelledby="clT" onClose={(e) => { if (!e.currentTarget.open) onClose(); }}>
       <div className="clwrap">
-        <button className="btn clclose" onClick={onClose}>Tutup</button>
+        <button className="btn clclose" onClick={onClose}>Close</button>
 
         <header className="clhead">
           <div className="clintro">
-            <p className="clpx">PIXEL SKETCHPAD · RIWAYAT RILIS</p>
+            <p className="clpx">PIXEL SKETCHPAD · RELEASE HISTORY</p>
             <h1 id="clT"><i />Changelog</h1>
-            <p>Semua perubahan penting, dicatat per versi. Format mengikuti Keep a Changelog dan Semantic Versioning.</p>
+            <p>All notable changes, recorded by version. The format follows Keep a Changelog and Semantic Versioning.</p>
           </div>
           <div className="clpanel clhero">
             <div>
-              <svg width="112" height="112" viewBox="0 0 16 16" shapeRendering="crispEdges" role="img" aria-label="Sprite hati piksel">
+              <svg width="112" height="112" viewBox="0 0 16 16" shapeRendering="crispEdges" role="img" aria-label="Pixel heart sprite">
                 <path fill="#d8463a" d="M2 4h4v1H2zM10 4h4v1h-4zM1 5h14v4H1zM2 9h12v1H2zM3 10h10v1H3zM4 11h8v1H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z" />
                 <path fill="#fbf6ea" d="M3 6h2v2H3z" />
                 <path fill="#7d1f2b" d="M6 5h4v1H6zM12 9h2v1h-2z" />
               </svg>
             </div>
-            {view && <p className="clpx"><span>TERBARU {view.latest || '–'}</span><span>{view.total} RILIS</span></p>}
+            {view && <p className="clpx"><span>LATEST {view.latest || '–'}</span><span>{view.total} RELEASES</span></p>}
           </div>
         </header>
 
-        <nav className="clfilter" aria-label="Filter kategori">
+        <nav className="clfilter" aria-label="Category filter">
           <span className="clpx">Filter</span>
           {CHIPS.map((c) => (
-            <button key={c ?? 'all'} className="btn" aria-pressed={filter === c} onClick={() => setFilter(c)}>{c ?? 'Semua'}</button>
+            <button key={c ?? 'all'} className="btn" aria-pressed={filter === c} onClick={() => setFilter(c)}>{c ?? 'All'}</button>
           ))}
-          {view && <span className="clpx clcount" role="status">Menampilkan {view.releases.length} dari {view.all}</span>}
+          {view && <span className="clpx clcount" role="status">Showing {view.releases.length} of {view.all}</span>}
         </nav>
 
         <div className="cllist" aria-busy={!view && !failed}>
           {failed ? (
             <div className="clmsg" role="alert">
-              <p>Changelog gagal dimuat.</p>
-              <button className="btn" onClick={() => setAttempt((n) => n + 1)}>Coba lagi</button>
+              <p>Could not load the changelog.</p>
+              <button className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
             </div>
           ) : !view ? (
             [0, 1, 2].map((i) => <div key={i} className="clcard clskel" aria-hidden="true" />)
           ) : view.releases.length === 0 ? (
-            <p className="clmsg">{view.all === 0 ? 'Belum ada rilis.' : 'Tidak ada perubahan untuk kategori ini.'}</p>
+            <p className="clmsg">{view.all === 0 ? 'No releases yet.' : 'No changes in this category.'}</p>
           ) : view.releases.map((r) => (
             <section key={r.version} className={r.releasedAt === null ? 'clcard draft' : 'clcard'}>
               <div className="clpanel clver">
@@ -82,7 +82,7 @@ export function ChangelogDialog({ changelog, open, onClose }: { changelog: Chang
                 <span>{releaseDate(r.releasedAt)}</span>
                 <div>
                   <span className="cltag">{r.kind}</span>
-                  {r.version === view.latest && <span className="cltag new">TERBARU</span>}
+                  {r.version === view.latest && <span className="cltag new">LATEST</span>}
                 </div>
               </div>
               <div className="clbody">

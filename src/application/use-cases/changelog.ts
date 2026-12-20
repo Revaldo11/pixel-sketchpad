@@ -1,10 +1,10 @@
 import type { ChangeCategory, ChangelogEntry, ChangelogRelease } from '../ports';
 
 // UTC on both ends: a date-only string parses as UTC midnight and would slip a day west of Greenwich.
-const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export function releaseDate(releasedAt: string | null): string {
-  return releasedAt === null ? 'SEDANG DIKERJAKAN' : dateFormat.format(new Date(releasedAt)).toUpperCase();
+  return releasedAt === null ? 'IN PROGRESS' : dateFormat.format(new Date(releasedAt)).toUpperCase();
 }
 
 /** Categories in order of first appearance. */
