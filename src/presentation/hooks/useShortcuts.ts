@@ -7,6 +7,8 @@ export function useShortcuts({ sheetOpen, tourOpen, toggleSheet }: { sheetOpen: 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (tourOpen) return;
+      // Focus drops to <body> when the focused button inside an open dialog unmounts.
+      if (!sheetOpen && document.querySelector('dialog[open]')) return;
       const target = e.target as HTMLElement;
       // before the dialog guard so `?` also closes the sheet; e.key, not code, so non-US layouts work
       if (e.key === '?' && !target.closest?.('input,textarea,select')) { e.preventDefault(); toggleSheet(); return; }

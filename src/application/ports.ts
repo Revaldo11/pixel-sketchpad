@@ -34,3 +34,43 @@ export interface ArtworkExporter {
   sheet(doc: Document, scale: number): Promise<Blob>;
   gif(doc: Document, fps: number, scale: number): Blob;
 }
+
+export interface ArtworkSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly updatedAt: string;
+}
+/** Cloud gallery of the signed-in user. Every call rejects on failure. */
+export interface GalleryPort {
+  /** True when this page load came from the sign-in link in the email. */
+  readonly fromEmailLink: boolean;
+  onUser(listener: (email: string | null) => void): () => void;
+  signIn(email: string): Promise<void>;
+  signOut(): Promise<void>;
+  /** Newest first. */
+  list(): Promise<ArtworkSummary[]>;
+  create(name: string, doc: Document, settings: Settings): Promise<string>;
+  update(id: string, doc: Document, settings: Settings): Promise<void>;
+  load(id: string): Promise<StoredProject>;
+  remove(id: string): Promise<void>;
+}
+
+export type ChangeCategory = 'Added' | 'Changed' | 'Fixed' | 'Performance' | 'Security';
+export interface ChangelogEntry {
+  readonly category: ChangeCategory;
+  readonly text: string;
+  readonly ref: string | null;
+}
+export interface ChangelogRelease {
+  readonly version: string;
+  readonly kind: 'MAJOR' | 'MINOR' | 'PATCH' | 'NEXT';
+  readonly summary: string;
+  /** 'YYYY-MM-DD'; null while unreleased. */
+  readonly releasedAt: string | null;
+  /** Already ordered by position. */
+  readonly entries: readonly ChangelogEntry[];
+}
+export interface ChangelogPort {
+  /** Unreleased first, then newest first. */
+  list(): Promise<ChangelogRelease[]>;
+}

@@ -4,6 +4,9 @@ import { encodeGif } from '../src/infrastructure/export/GifEncoder';
 import { LocalStorageStorage } from '../src/infrastructure/storage/LocalStorageStorage';
 import { hexToRgb, presetPalette } from '../src/domain/palette';
 import { blankFrame } from '../src/domain/sprite';
+import { SupabaseGallery } from '../src/infrastructure/supabase/SupabaseGallery';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { parseProject, serializeProject } from '../src/infrastructure/storage/projectJson';
 
 class MemStorage implements Storage {
   private m = new Map<string, string>();
@@ -80,5 +83,37 @@ describe('GIF encoder', () => {
     expect(bytes[6] | (bytes[7] << 8)).toBe(32); // width = 4 × 8
     expect(bytes[bytes.length - 1]).toBe(0x3b);
     expect(bytes.length).toBeGreaterThan(100);
+  });
+});
+
+describe('project format', () => {
+  it('round trips frames and palette', () => {
+    const doc = createSampleDocument();
+    const out = parseProject(JSON.parse(JSON.stringify(serializeProject(doc, defaultSettings))))!;
+    expect(Array.from(out.doc.sprite.frames[0])).toEqual(Array.from(doc.sprite.frames[0]));
+    expect(out.doc.palette.colors).toEqual(doc.palette.colors);
+  });
+  it('rejects malformed values', () => {
+    for (const bad of [null, {}, 'x', { N: 16, frames: [[0]] }]) expect(parseProject(bad)).toBeNull();
+  });
+});
+
+/** Every query-builder method returns the builder; awaiting it yields `result`. */
+function gallery(result: { data?: unknown; error?: { message: string } | null }) {
+  const q: any = new Proxy({}, { get: (_, k) => k === 'then' ? (ok: (v: unknown) => void) => ok({ error: null, ...result }) : () => q });
+  return new SupabaseGallery({ from: () => q } as unknown as SupabaseClient, 'http://localhost');
+}
+
+describe('SupabaseGallery', () => {
+  const doc = createSampleDocument();
+  it('rejects when Supabase returns an error', async () => {
+    await expect(gallery({ error: { message: 'boom' } }).list()).rejects.toThrow('boom');
+  });
+  it('rejects update and remove that match no row', async () => {
+    await expect(gallery({ data: [] }).update('x', doc, defaultSettings)).rejects.toThrow();
+    await expect(gallery({ data: [] }).remove('x')).rejects.toThrow();
+  });
+  it('rejects malformed artwork data', async () => {
+    await expect(gallery({ data: { data: { N: 16 } } }).load('x')).rejects.toThrow();
   });
 });

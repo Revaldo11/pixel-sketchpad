@@ -4,7 +4,7 @@ import { MAX_FRAMES, replaceFrame, type Frame } from '../domain/sprite';
 import { clearRect, copyRect, fitRect, inRect, rectFrom, stamp, type Clip, type Rect } from '../domain/selection';
 import { currentFrame, sameDocument, type Document } from './document';
 import { History } from './history';
-import type { ArtworkExporter, MusicPort, SfxName, SoundPort, StoragePort } from './ports';
+import type { ArtworkExporter, MusicPort, SfxName, SoundPort, StoragePort, StoredProject } from './ports';
 import { StrokeSession } from './StrokeSession';
 import {
   FPS_OPTIONS, defaultSettings, createSampleDocument,
@@ -122,6 +122,16 @@ export class EditorStore {
     if (!FPS_OPTIONS.includes(fps as (typeof FPS_OPTIONS)[number])) return;
     this.sfx('zoom', fps / 4);
     this.updateSettings({ fps });
+  }
+
+  /** Replaces the artwork with a saved one; undoable. */
+  openProject({ doc, settings }: StoredProject): void {
+    this.stopPlayback();
+    this.endStroke();
+    this.closeColorEdit(true);
+    this.clearSelection();
+    const color = Math.min(settings.color ?? this.state.settings.color, doc.palette.colors.length - 1);
+    this.commit(doc, this.state.doc, { settings: { ...this.state.settings, ...settings, color, tool: this.state.settings.tool } });
   }
 
   // ---- history ----

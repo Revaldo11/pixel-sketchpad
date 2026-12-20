@@ -1305,3 +1305,329 @@ dialog.sheet[open] {
     animation: hit 0.35s steps(1);
   }
 }
+
+.gal {
+  display: grid;
+  gap: 12px;
+  width: min(80vw, 420px);
+  margin-top: 12px;
+}
+.gal input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 2px solid var(--btnEdge);
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--ink);
+  font: inherit;
+}
+.gal form {
+  display: flex;
+  gap: 8px;
+}
+.gal form input {
+  flex: 1;
+}
+.gal ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.gal li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gal li span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gal li small {
+  display: block;
+  color: var(--mute);
+}
+
+/* changelog */
+dialog.cl {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  background: var(--bg);
+  padding: clamp(12px, 4vw, 56px) clamp(12px, 3vw, 24px) 72px;
+  overflow-wrap: anywhere;
+}
+.clwrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.clpx,
+.cl h1,
+.cl h2,
+.cl h3,
+.clver,
+.cltag,
+.cl kbd,
+.clfoot b {
+  font-family: "Pixelify Sans", monospace;
+}
+.clclose {
+  align-self: flex-end;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-bottom: -16px;
+}
+.clhead {
+  background: var(--shell);
+  border-radius: 22px 22px 44px 22px;
+  padding: clamp(20px, 4vw, 40px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -6px 0 var(--shell2),
+    0 18px 40px -20px rgba(0, 0, 0, 0.5);
+  gap: 28px 40px;
+  align-items: flex-end;
+}
+.clintro {
+  flex: 1 1 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cl .clintro p {
+  margin: 0;
+  font-size: 19px;
+  max-width: 560px;
+}
+.cl .clintro p.clpx {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.cl h1 {
+  font-size: clamp(40px, 11vw, 64px);
+  flex: none;
+}
+.clpanel {
+  background: #3a3640;
+  border-radius: 14px 14px 30px 14px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+  color: #a9e07a;
+}
+.clhero {
+  flex: 0 1 260px;
+  padding: 14px;
+}
+.clhero > div {
+  height: 140px;
+  border-radius: 4px;
+  background: repeating-conic-gradient(var(--chkA) 0 25%, var(--chkB) 0 50%) 0
+    0/20px 20px;
+  display: grid;
+  place-items: center;
+}
+.cl .clhero p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.clfilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 12px;
+  padding: 0 4px 4px;
+}
+.clfilter > span:first-child {
+  font-size: 20px;
+}
+.cl .btn[aria-pressed="true"] {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 1px 0 var(--redD);
+  font-weight: 600;
+}
+.clcount {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mute);
+}
+.cllist {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.clcard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  background: var(--shell);
+  border-radius: 22px 22px 44px 22px;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -6px 0 var(--shell2);
+}
+.clcard.draft {
+  outline: 3px dashed var(--mute);
+  outline-offset: -3px;
+}
+.clskel {
+  height: 180px;
+  animation: clskel 1s ease-in-out infinite alternate;
+}
+@keyframes clskel {
+  to {
+    opacity: 0.5;
+  }
+}
+.clver {
+  flex: 0 0 200px;
+  align-self: flex-start;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+.clver > b {
+  font-size: 34px;
+  line-height: 1;
+}
+.clcard.draft .clver > b {
+  font-size: 26px;
+}
+.clver > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cltag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #2c2833;
+  color: #e9e4ee;
+  box-shadow: 0 2px 0 #000;
+}
+.cltag.new {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--redD);
+}
+.clbody {
+  flex: 1 1 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.cl .clbody h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.clgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.clgroup h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.clgroup h3 i {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--cat);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+.clgroup h3 span {
+  font-size: 14px;
+}
+.clgroup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--btn);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--btnEdge);
+  overflow: hidden;
+}
+.clgroup li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+}
+.clgroup li + li {
+  border-top: 2px solid var(--shell2);
+}
+.clgroup li > i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--cat);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+.clgroup li > span {
+  flex: 1 1 auto;
+}
+.cl kbd {
+  flex: none;
+  max-width: 40%;
+  font-size: 12px;
+  background: var(--shell2);
+  padding: 1px 6px;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 var(--btnEdge);
+}
+.clmsg {
+  text-align: center;
+  padding: 32px 0;
+  margin: 0;
+}
+.clfoot {
+  background: #3a3640;
+  color: #eeeae0;
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+.clfoot > div {
+  flex: 1 1 220px;
+}
+.clfoot b {
+  font-size: 18px;
+  color: #a9e07a;
+}
+.cl .clfoot p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #cfc9d6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clskel {
+    animation: none;
+  }
+}

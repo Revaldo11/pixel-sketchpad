@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EditorStore } from '../application/EditorStore';
+import type { ChangelogPort, GalleryPort } from '../application/ports';
 import { createActions } from './actions';
 import { Viewport } from './canvas/Viewport';
 import { CanvasView } from './components/CanvasView';
+import { ChangelogDialog } from './components/ChangelogDialog';
 import { ExportDialog, PreviewDialog, type Preview } from './components/Dialogs';
 import { FrameStrip } from './components/FrameStrip';
+import { GalleryDialog, SignedInDialog } from './components/GalleryDialog';
 import { Header } from './components/Header';
 import { OptionsBar } from './components/OptionsBar';
 import { PalettePanel } from './components/PalettePanel';
@@ -19,14 +22,14 @@ import { usePlayback } from './hooks/usePlayback';
 import { useShortcuts } from './hooks/useShortcuts';
 import { SHEET_FLAG, TOUR_FLAG, markSeen, seen } from './shortcuts';
 
-export function App({ store }: { store: EditorStore }) {
+export function App({ store, gallery, changelog }: { store: EditorStore; gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
   const app = useMemo(() => {
     const viewport = new Viewport();
     return { store, viewport, actions: createActions(store, viewport) };
   }, [store]);
   return (
     <AppProvider value={app}>
-      <Shell />
+      <Shell gallery={gallery} changelog={changelog} />
     </AppProvider>
   );
 }
@@ -36,7 +39,9 @@ function opensWithSplash(): boolean {
   return nav?.type === 'navigate' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function Shell() {
+function Shell({ gallery, changelog }: { gallery: GalleryPort | null; changelog: ChangelogPort | null }) {
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const play = useEditor((s) => ({ playing: s.playing, fps: s.settings.fps, n: s.doc.sprite.frames.length, cur: s.doc.frameIndex }));
@@ -58,7 +63,7 @@ function Shell() {
   return (
     <div className="wrap">
       <div className="console" inert={splash}>
-        <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} />
+        <Header onExport={() => setExportOpen(true)} onShortcuts={openSheet} sheetOpen={sheetOpen} onGallery={gallery ? () => setGalleryOpen(true) : undefined} onChangelog={changelog ? () => setChangelogOpen(true) : undefined} />
         <div className="main">
           <ToolRail />
           <div className="screen">
@@ -72,6 +77,9 @@ function Shell() {
       </div>
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} onPreview={setPreview} />
       <PreviewDialog preview={preview} onClose={() => setPreview(null)} />
+      {gallery && <GalleryDialog gallery={gallery} open={galleryOpen} onClose={() => setGalleryOpen(false)} />}
+      {gallery && <SignedInDialog gallery={gallery} />}
+      {changelog && <ChangelogDialog changelog={changelog} open={changelogOpen} onClose={() => setChangelogOpen(false)} />}
       <ShortcutSheet open={sheetOpen} onClose={closeSheet} />
       {splash && <Splash onDone={endSplash} />}
       {tourOpen && !splash && <Tour onDone={endTour} />}
