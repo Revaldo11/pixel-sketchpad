@@ -3,6 +3,7 @@ import { History } from '../src/application/history';
 import { currentFrame } from '../src/application/document';
 import { defaultScale, exportFilename } from '../src/application/use-cases/export';
 import { makeStore } from './fakes';
+import { blankFrame, createSprite } from '../src/domain/sprite';
 
 const lit = (f: Int8Array) => f.reduce((n, v) => n + (v >= 0 ? 1 : 0), 0);
 
@@ -116,6 +117,18 @@ describe('EditorStore', () => {
     expect(store.getState().playing).toBe(false);
   });
 
+  it('stops a guest at 3 frames until they sign in', () => {
+    const { store } = makeStore();
+    store.setGuest(true);
+    for (let i = 0; i < 2; i++) store.addFrame(false);
+    store.addFrame(true);
+    expect(store.getState().doc.sprite.frames).toHaveLength(3);
+    expect(store.getState().notice?.text).toMatch(/Sign in/);
+    store.setGuest(false);
+    store.addFrame(false);
+    expect(store.getState().doc.sprite.frames).toHaveLength(4);
+  });
+
   it('will not animate a single frame', () => {
     const { store } = makeStore();
     store.setPlaying(true);
@@ -221,5 +234,20 @@ describe('export helpers', () => {
   it('names files', () => {
     const { store } = makeStore();
     expect(exportFilename('png', store.getState().doc)).toBe('pixel-art-16x16.png');
+  });
+});
+
+describe('openProject', () => {
+  it('replaces the document, persists, clamps the color, and can be undone', () => {
+    const { store, storage } = makeStore();
+    const before = store.getState().doc;
+    const doc = { ...before, sprite: createSprite(16, [blankFrame(16)]) };
+    store.openProject({ doc, settings: { color: 99, fps: 12 } });
+    expect(store.getState().doc).toBe(doc);
+    expect(storage.project?.doc).toBe(doc);
+    expect(store.getState().settings.color).toBe(doc.palette.colors.length - 1);
+    expect(store.getState().settings.fps).toBe(12);
+    store.undo();
+    expect(store.getState().doc).toBe(before);
   });
 });

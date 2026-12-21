@@ -1,9 +1,14 @@
 import { GRID_SIZES } from '../../domain/sprite';
 import { useApp, useEditor } from '../hooks/context';
 import { EXTRA_PATHS } from './iconData';
+import { byId } from '../shortcuts';
 import { Icon } from './Icon';
+import { Kbd } from './Kbd';
+import { Tip } from './Tip';
 
-export function Header({ onExport }: { onExport: () => void }) {
+export function Header({ onExport, onShortcuts, sheetOpen, onGallery }: {
+  onExport: () => void; onShortcuts: () => void; sheetOpen: boolean; onGallery?: () => void;
+}) {
   const { store, actions } = useApp();
   const h = useEditor((s) => ({
     size: s.doc.sprite.size, canUndo: s.canUndo, canRedo: s.canRedo, grid: s.settings.showGrid, sfx: s.prefs.sfx, music: s.prefs.music,
@@ -17,21 +22,31 @@ export function Header({ onExport }: { onExport: () => void }) {
             {GRID_SIZES.map((n) => <option key={n} value={n}>{n} × {n}</option>)}
           </select>
         </label>
-        <button className="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!h.canUndo} onClick={actions.undo}><Icon name="undo" /></button>
-        <button className="btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled={!h.canRedo} onClick={actions.redo}><Icon name="redo" /></button>
-        <button className="btn" id="grid" aria-pressed={h.grid} title="Show or hide grid lines (H)" onClick={actions.toggleGrid}>
-          <Icon name="grid" extra={h.grid ? undefined : [EXTRA_PATHS.gridX]} />{h.grid ? 'Grid on' : 'Grid off'}
-        </button>
+        <Tip s={byId('undo')} side="top"><button className="btn" id="undo" aria-label="Undo" disabled={!h.canUndo} onClick={actions.undo}><Icon name="undo" /></button></Tip>
+        <Tip s={byId('redo')} side="top"><button className="btn" id="redo" aria-label="Redo" disabled={!h.canRedo} onClick={actions.redo}><Icon name="redo" /></button></Tip>
+        <Tip s={byId('grid')} side="top">
+          <button className="btn" id="grid" aria-pressed={h.grid} onClick={actions.toggleGrid}>
+            <Icon name="grid" extra={h.grid ? undefined : [EXTRA_PATHS.gridX]} />{h.grid ? 'Grid on' : 'Grid off'}
+          </button>
+        </Tip>
         <button className="btn" id="clear" title="Clear canvas" onClick={actions.clear}>Clear</button>
-        <button className="btn" id="music" aria-pressed={h.music} title="Background music (N)" onClick={actions.toggleMusic}>
+        <Tip s={byId('music')} side="top">
+        <button className="btn" id="music" aria-pressed={h.music} onClick={actions.toggleMusic}>
           <Icon name="music" />
           <svg className="eq" viewBox="0 0 12 16" style={{ width: 14 }} aria-hidden="true">
             <rect x="0" y="4" width="3" height="12" fill="currentColor" /><rect x="4.5" y="1" width="3" height="15" fill="currentColor" /><rect x="9" y="6" width="3" height="10" fill="currentColor" />
           </svg>Music
         </button>
-        <button className="btn" id="mute" aria-pressed={!h.sfx} title="Sound effects on/off (M)" aria-label="Sound effects" onClick={actions.toggleSfx}>
-          <Icon name="sound" extra={[h.sfx ? EXTRA_PATHS.waves : EXTRA_PATHS.cross]} />
+        </Tip>
+        <Tip s={byId('sfx')} side="top">
+          <button className="btn" id="mute" aria-pressed={!h.sfx} aria-label="Sound effects" onClick={actions.toggleSfx}>
+            <Icon name="sound" extra={[h.sfx ? EXTRA_PATHS.waves : EXTRA_PATHS.cross]} />
+          </button>
+        </Tip>
+        <button className={`btn${sheetOpen ? ' pressed' : ''}`} id="shortcuts" data-tour="shortcuts" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={onShortcuts}>
+          <Icon name="keyboard" /><span className="lbl-kb">Shortcuts</span><span className="lbl-touch">Gestures</span><span className="lbl-kb"><Kbd keys={['?']} /></span>
         </button>
+        {onGallery && <button className="btn" id="gallery" title="Your saved artworks" onClick={() => { store.cue('click'); onGallery(); }}>Gallery</button>}
         <button className="btn primary" id="export" title="Export PNG, sprite sheet or GIF" onClick={onExport}><Icon name="download" />Export</button>
       </div>
     </header>

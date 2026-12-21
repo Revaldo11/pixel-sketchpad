@@ -1,0 +1,9 @@
+{
+  "rewrites": [{ "source": "/changelog", "destination": "/index.html" }],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  }
+}
